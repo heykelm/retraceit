@@ -719,6 +719,10 @@ module.exports = async (req, res) => {
 
     </main>
 
+    <footer>
+      Smart Solutions · <a href="/privacy" data-i18n="nav_privacy">Confidentialité</a> · <a href="mailto:heykelm@gmail.com">heykelm@gmail.com</a> · <span id="visit-counter" title="Visites cumulées du site public (lecture seule, sans cookie)" style="display:inline-flex;align-items:center;gap:.3rem;font-variant-numeric:tabular-nums;color:var(--muted);" aria-label="Visites cumulées"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visit-count">—</span></span>
+    </footer>
+
     <dialog class="rt-modal" id="modal-unlink" aria-labelledby="unlink-title">
       <h3 id="unlink-title" data-i18n="unlink_title">Dissocier mon compte Garmin</h3>
       <p data-i18n="unlink_desc">Cette action révoque l'accès OAuth RetraceIt chez Garmin (au mieux), efface les jetons enregistrés et arrête immédiatement la synchronisation future.</p>
@@ -1296,6 +1300,17 @@ module.exports = async (req, res) => {
       setDashboardTab(localStorage.getItem("rt_dtab") || "acts");
 
       applyLang(lang);
+
+      // Read-only anonymous visit count (does not increment on dashboard views)
+      fetch("/api/visits")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const el = document.getElementById("visit-count");
+          if (el && d && typeof d.count === "number") {
+            el.textContent = d.count.toLocaleString(lang === "en" ? "en-US" : "fr-FR");
+          }
+        })
+        .catch(() => {});
     </script>
   </body>
 </html>`);
