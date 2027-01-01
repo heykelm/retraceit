@@ -113,7 +113,8 @@ module.exports = async (req, res) => {
 
             const diffParts = [];
             if (scB != null && scA != null && scA !== scB) {
-              diffParts.push(`<span class="act-diff-item">Score <span class="diff-old">${scB}</span> → <span class="diff-new">${scA}/100</span></span>`);
+              const scColor = scA > scB ? "var(--good-fg)" : "var(--bad-fg)";
+              diffParts.push(`<span class="act-diff-item">Score <span class="diff-old">${scB}</span> → <span style="color:${scColor};font-weight:700;">${scA}/100</span></span>`);
             }
             if (a.dp_b != null && a.dp_a != null && Math.abs(Number(a.dp_b) - Number(a.dp_a)) >= 5) {
               const garminDp = a.elevation_gain_meters != null ? Math.round(Number(a.elevation_gain_meters)) : Math.round(Number(a.dp_b));
@@ -674,7 +675,8 @@ module.exports = async (req, res) => {
           ${activities.length > 0 ? `<div class="profile-hero" style="margin-bottom:.75rem;">
             <span style="font-size:.82rem;color:var(--muted);" data-i18n="acts_hint">Cliquez sur une sortie pour comparer les données enregistrées par Garmin et la suggestion RetraceIt.</span>
           </div>` : ""}
-          <div class="act-list">${actCards}</div>
+          <div class="act-list" id="acts-list">${actCards}</div>
+          <nav class="rt-pager" id="pager-acts" aria-label="Pagination activités" hidden></nav>
         </div>
 
         <div class="tab-body" id="dtab-health" role="tabpanel" aria-labelledby="tab-health" tabindex="0" hidden>
@@ -711,7 +713,8 @@ module.exports = async (req, res) => {
                   </div>
                 </div>
               </div>
-              <div class="health-day-list">${healthCards}</div>`
+              <div class="health-day-list" id="health-list">${healthCards}</div>
+              <nav class="rt-pager" id="pager-health" aria-label="Pagination santé" hidden></nav>`
             : `<p style="color:var(--muted);margin:0;" data-i18n="empty_health">Aucune donnée santé reçue pour l'instant (sommeil, FC repos, HRV, stress et Body Battery arriveront automatiquement après synchronisation Garmin).</p>`
         }
         </div>
@@ -1298,6 +1301,67 @@ module.exports = async (req, res) => {
         });
       });
       setDashboardTab(localStorage.getItem("rt_dtab") || "acts");
+
+      // Client-side pagination for both tabs (0 extra DB queries / egress)
+      function setupPager(listId, itemSelector, pagerId, pageSize) {
+        const listEl = document.getElementById(listId);
+        const pagerEl = document.getElementById(pagerId);
+        if (!listEl || !pagerEl) return () => {};
+        const items = Array.from(listEl.querySelectorAll(itemSelector));
+        const totalPages = Math.ceil(items.length / pageSize);
+        if (totalPages <= 1) {
+          pagerEl.hidden = true;
+          return () => {};
+        }
+        let page = 1;
+        function render(scrollTop = false) {
+          const isEn = document.documentElement.lang === "en";
+          const start = (page - 1) * pageSize;
+          const end = start + pageSize;
+          items.forEach((el, i) => {
+            el.hidden = i < start || i >= end;
+          });
+          pagerEl.hidden = false;
+          pagerEl.innerHTML =
+            '<button type="button" class="rt-btn-secondary rt-pager-btn" data-dir="prev"' + (page <= 1 ? " disabled" : "") + ">" +
+              (isEn ? "← Previous" : "← Précédent") +
+            "</button>" +
+            '<span class="rt-pager-info">' +
+              (isEn ? "Page " : "Page ") + page + " / " + totalPages + " (" + items.length + ")" +
+            "</span>" +
+            '<button type="button" class="rt-btn-secondary rt-pager-btn" data-dir="next"' + (page >= totalPages ? " disabled" : "") + ">" +
+              (isEn ? "Next →" : "Suivant →") +
+            "</button>";
+          pagerEl.querySelectorAll("button[data-dir]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const dir = btn.getAttribute("data-dir");
+              if (dir === "prev" && page > 1) page -= 1;
+              else if (dir === "next" && page < totalPages) page += 1;
+              else return;
+              render(true);
+            });
+          });
+          if (scrollTop) {
+            const card = listEl.closest(".tabs-card");
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        render(false);
+        return () => render(false);
+      }
+
+      const refreshActsPager = setupPager("acts-list", ":scope > .act-card", "pager-acts", 10);
+      const refreshHealthPager = setupPager("health-list", ":scope > *", "pager-health", 7);
+
+      // Re-localize pager labels on language toggle
+      document.querySelectorAll("[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setTimeout(() => {
+            refreshActsPager();
+            refreshHealthPager();
+          }, 0);
+        });
+      });
 
       applyLang(lang);
 
