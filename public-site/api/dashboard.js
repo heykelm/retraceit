@@ -723,7 +723,7 @@ module.exports = async (req, res) => {
     </main>
 
     <footer>
-      Smart Solutions · <a href="/privacy" data-i18n="nav_privacy">Confidentialité</a> · <a href="mailto:heykelm@gmail.com">heykelm@gmail.com</a> · <span id="visit-counter" title="Visites cumulées du site public (lecture seule, sans cookie)" style="display:inline-flex;align-items:center;gap:.3rem;font-variant-numeric:tabular-nums;color:var(--muted);" aria-label="Visites cumulées"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visit-count">—</span></span>
+      Smart Solutions · <a href="/privacy" data-i18n="nav_privacy">Confidentialité</a> · <a href="mailto:retraceit@smartsolutionz.fr">retraceit@smartsolutionz.fr</a> · <span id="visit-counter" title="Visites cumulées du site public (lecture seule, sans cookie)" style="display:inline-flex;align-items:center;gap:.3rem;font-variant-numeric:tabular-nums;color:var(--muted);" aria-label="Visites cumulées"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="visit-count">—</span></span>
     </footer>
 
     <dialog class="rt-modal" id="modal-unlink" aria-labelledby="unlink-title">
@@ -797,7 +797,7 @@ module.exports = async (req, res) => {
           unlink_err: "Impossible de dissocier le compte Garmin pour l'instant. Aucune donnée n'a été supprimée.",
           delete_ok: "Vos données RetraceIt ont été supprimées et votre session est fermée. Redirection…",
           delete_partial_ok_db: "Vos données RetraceIt sont supprimées et votre session est fermée, mais la révocation chez Garmin a échoué. Pensez à révoquer RetraceIt dans Garmin Connect.",
-          delete_partial_ok_garmin: "L'accès Garmin a été révoqué, mais la suppression en base a échoué. Réessayez ou contactez heykelm@gmail.com.",
+          delete_partial_ok_garmin: "L'accès Garmin a été révoqué, mais la suppression en base a échoué. Réessayez ou contactez retraceit@smartsolutionz.fr.",
           delete_err: "La suppression a échoué. Votre session reste ouverte pour vous permettre de réessayer.",
           edit_profile: "Modifier le profil",
           lbl_name: "Prénom / Nom",
@@ -880,7 +880,7 @@ module.exports = async (req, res) => {
           unlink_err: "Could not unlink your Garmin account right now. No data was deleted.",
           delete_ok: "Your RetraceIt data has been deleted and your session is closed. Redirecting…",
           delete_partial_ok_db: "Your RetraceIt data was deleted and your session is closed, but Garmin revocation failed. Please revoke RetraceIt in Garmin Connect settings.",
-          delete_partial_ok_garmin: "Garmin access was revoked, but database deletion failed. Please retry or contact heykelm@gmail.com.",
+          delete_partial_ok_garmin: "Garmin access was revoked, but database deletion failed. Please retry or contact retraceit@smartsolutionz.fr.",
           delete_err: "Deletion failed. Your session remains open so you can retry.",
           edit_profile: "Edit profile",
           lbl_name: "First / Display name",
