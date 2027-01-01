@@ -104,8 +104,12 @@ module.exports = async (req, res) => {
             const scA = a.sc_a != null ? Number(a.sc_a) : scB;
             const hasAudit = scB != null || scA != null || a.dp_a != null;
             const scCls = scA == null ? "badge-muted" : scA >= 85 ? "badge-good" : scA >= 60 ? "badge-warn" : "badge-bad";
-            const badgeText = scA != null ? `${scA}/100` : "Audit GPS en attente";
-            const badgeI18n = scA != null ? "" : ` data-i18n="badge_pending"`;
+            const badgeText = scA != null
+              ? `${a.dem_used ? "Traité · MNT" : "Traité · Local"} · ${scA}/100`
+              : "Non traité";
+            const badgeI18n = scA != null
+              ? (a.dem_used ? ` data-i18n="badge_proc_dem" data-score="${scA}"` : ` data-i18n="badge_proc_local" data-score="${scA}"`)
+              : ` data-i18n="badge_pending"`;
 
             const diffParts = [];
             if (scB != null && scA != null && scA !== scB) {
@@ -121,7 +125,9 @@ module.exports = async (req, res) => {
               diffParts.push(`<span class="act-diff-item"><span class="badge badge-bad">${a.neg_b} pts &lt; 0m</span></span>`);
             }
             if (a.dem_used) {
-              diffParts.push(`<span class="badge badge-good">MNT</span>`);
+              diffParts.push(`<span class="badge badge-good" data-i18n="pill_dem_done">MNT appliqué</span>`);
+            } else if (a.neg_a != null && Number(a.neg_a) > 0) {
+              diffParts.push(`<span class="badge badge-warn" data-i18n="pill_dem_missing">Sans MNT</span>`);
             }
             const garminDpObs = a.elevation_gain_meters != null && Number(a.elevation_gain_meters) > 0
               ? `D+ ${Math.round(Number(a.elevation_gain_meters))} m`
@@ -139,7 +145,7 @@ module.exports = async (req, res) => {
               <div class="act-diff">
                 <div style="display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;">
                   ${diffParts.length
-                    ? `<span class="rt-data-label rt-data-label-suggested" data-i18n="lbl_suggested">Suggestion RetraceIt</span>${diffParts.join("")}`
+                    ? `<span class="rt-data-label rt-data-label-suggested" data-i18n="lbl_suggested">Analysé par RetraceIt</span>${diffParts.join("")}`
                     : `<span style="color:var(--muted);" data-i18n="${hasAudit ? "act_see_detail" : "act_pending_hint"}">${hasAudit ? "Voir le détail" : "Trace GPS détaillée en attente"}</span>`}
                 </div>
                 <span class="act-open-hint" data-i18n="act_open_hint">Carte &amp; diff →</span>
@@ -809,12 +815,16 @@ module.exports = async (req, res) => {
           welcome_note: "Pour contrôler une ancienne sortie, importez son fichier .FIT depuis votre ordinateur ou Garmin Connect.",
           empty_act_title: "Aucune activité synchronisée pour l'instant",
           empty_act_cta: "Choisir un fichier .FIT",
-          acts_hint: "Cliquez sur une sortie pour comparer les données enregistrées par Garmin et la suggestion RetraceIt.",
-          lbl_observed: "Observé Garmin",
-          lbl_suggested: "Suggestion RetraceIt",
-          badge_pending: "Audit GPS en attente",
+          acts_hint: "Cliquez sur une sortie pour comparer les données Garmin et le résultat calculé par RetraceIt. Garmin Connect n’est jamais modifié.",
+          lbl_observed: "Garmin (original)",
+          lbl_suggested: "Analysé par RetraceIt",
+          badge_pending: "Non traité · GPS en attente",
+          badge_proc_local: "Traité · Local",
+          badge_proc_dem: "Traité · MNT",
+          pill_dem_done: "MNT appliqué",
+          pill_dem_missing: "Sans MNT",
           act_see_detail: "Voir le détail",
-          act_pending_hint: "Trace GPS détaillée en attente",
+          act_pending_hint: "Trace GPS non reçue — utilisez le .FIT original",
           act_open_hint: "Carte & diff →",
           sec_acts: "Activités reçues (${activities.length})",
           sec_health: "Santé & Récupération (${mergedHealth.length} j)",
@@ -888,12 +898,16 @@ module.exports = async (req, res) => {
           welcome_note: "To check an earlier workout, upload its .FIT file from your computer or Garmin Connect.",
           empty_act_title: "No synced activities yet",
           empty_act_cta: "Choose a .FIT file",
-          acts_hint: "Select a workout to compare what Garmin recorded with RetraceIt's suggested check.",
-          lbl_observed: "Observed (Garmin)",
-          lbl_suggested: "Suggested (RetraceIt)",
-          badge_pending: "GPS audit pending",
+          acts_hint: "Select a workout to compare Garmin data with the RetraceIt result. Garmin Connect is never modified.",
+          lbl_observed: "Garmin (original)",
+          lbl_suggested: "Analyzed by RetraceIt",
+          badge_pending: "Not processed · GPS pending",
+          badge_proc_local: "Processed · Local",
+          badge_proc_dem: "Processed · DEM",
+          pill_dem_done: "DEM applied",
+          pill_dem_missing: "No DEM",
           act_see_detail: "View details",
-          act_pending_hint: "Detailed GPS track pending",
+          act_pending_hint: "GPS track not received — use the original .FIT",
           act_open_hint: "Map & diff →",
           sec_acts: "Received activities (${activities.length})",
           sec_health: "Health & Recovery (${mergedHealth.length} d)",
@@ -938,7 +952,10 @@ module.exports = async (req, res) => {
         const dict = I18N[lang];
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
-          if (typeof dict[key] === "string") el.textContent = dict[key];
+          if (typeof dict[key] === "string") {
+            const sc = el.getAttribute("data-score");
+            el.textContent = sc != null ? dict[key] + " · " + sc + "/100" : dict[key];
+          }
         });
         document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
           const key = el.getAttribute("data-i18n-aria-label");

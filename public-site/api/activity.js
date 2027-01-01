@@ -229,18 +229,18 @@ module.exports = async (req, res) => {
       <section class="card">
         <div class="profile-hero">
           <div>
-            <div class="rt-section-kicker">Données observées · Garmin Connect</div>
+            <div class="rt-section-kicker">Données enregistrées · Garmin Connect</div>
             <h1 style="margin:0;font-size:1.45rem;">${escapeHtml(a.name || a.sport || id)}</h1>
-            <p class="profile-sub">${escapeHtml(a.sport || "—")} · ${escapeHtml(dateStr)}${t && t.dem ? ' · <span class="badge badge-good">Recalé MNT</span>' : ""}</p>
+            <p class="profile-sub">${escapeHtml(a.sport || "—")} · ${escapeHtml(dateStr)}${t ? (t.dem ? ' · <span class="badge badge-good">Traité · Recalé MNT</span>' : ' · <span class="badge badge-warn">Traité · Local (sans MNT)</span>') : ' · <span class="badge badge-muted">Non traité</span>'}</p>
           </div>
           ${
             t
               ? `<div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
-                  <span class="badge ${cls(scBefore)}">Observé ${scBefore}/100</span>
+                  <span class="badge ${cls(scBefore)}">Brut ${scBefore}/100</span>
                   <span>→</span>
-                  <span class="badge badge-lg ${cls(scAfter)}">Suggestion ${scAfter}/100</span>
+                  <span class="badge badge-lg ${cls(scAfter)}">Après RetraceIt ${scAfter}/100</span>
                 </div>`
-              : `<span class="badge badge-muted">Audit GPS en attente</span>`
+              : `<span class="badge badge-muted">Non traité · GPS en attente</span>`
           }
         </div>
         <div class="kpi-grid" style="margin-top:1rem;">
@@ -262,18 +262,19 @@ module.exports = async (req, res) => {
                   <div class="compare-title">Dénivelé positif (D+)</div>
                   <div class="mini-bar-row"><span>Brut</span><div class="bar-track"><div class="bar-fill bar-orange" style="width:${(dpB / maxDp) * 100}%"></div></div><span>${Math.round(dpB)} m</span></div>
                   ${dpGarmin != null ? `<div class="mini-bar-row"><span>Observé Garmin</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:${(dpGarmin / maxDp) * 100}%"></div></div><span>${Math.round(dpGarmin)} m</span></div>` : ""}
-                  <div class="mini-bar-row"><span>Suggestion</span><div class="bar-track"><div class="bar-fill bar-blue" style="width:${(dpA / maxDp) * 100}%"></div></div><span class="good">${Math.round(dpA)} m</span></div>
+                  <div class="mini-bar-row"><span>Après RetraceIt</span><div class="bar-track"><div class="bar-fill bar-blue" style="width:${(dpA / maxDp) * 100}%"></div></div><span class="good">${Math.round(dpA)} m</span></div>
                 </div>
                 <div class="compare-group">
                   <div class="compare-title">Points &lt; 0 m</div>
-                  <div class="mini-bar-row"><span>Observé</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:${(negB / maxNeg) * 100}%"></div></div><span>${negB}</span></div>
-                  <div class="mini-bar-row"><span>Suggestion</span><div class="bar-track"><div class="bar-fill bar-good" style="width:${(negA / maxNeg) * 100}%"></div></div><span>${negA}</span></div>
+                  <div class="mini-bar-row"><span>Brut</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:${(negB / maxNeg) * 100}%"></div></div><span>${negB}</span></div>
+                  <div class="mini-bar-row"><span>Après RetraceIt</span><div class="bar-track"><div class="bar-fill bar-good" style="width:${(negA / maxNeg) * 100}%"></div></div><span>${negA}</span></div>
                 </div>
                 <div class="compare-group">
                   <div class="compare-title">Anomalies</div>
-                  <div class="mini-bar-row"><span>Observées</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:${(anB / maxAn) * 100}%"></div></div><span>${anB}</span></div>
-                  <div class="mini-bar-row"><span>Après suggestion</span><div class="bar-track"><div class="bar-fill bar-good" style="width:${(anA / maxAn) * 100}%"></div></div><span>${anA}</span></div>
+                  <div class="mini-bar-row"><span>Brutes</span><div class="bar-track"><div class="bar-fill bar-bad" style="width:${(anB / maxAn) * 100}%"></div></div><span>${anB}</span></div>
+                  <div class="mini-bar-row"><span>Après RetraceIt</span><div class="bar-track"><div class="bar-fill bar-good" style="width:${(anA / maxAn) * 100}%"></div></div><span>${anA}</span></div>
                 </div>
+                ${negA > 0 && !t.dem ? `<p style="grid-column:1/-1;margin:.35rem 0 0;padding:.55rem .75rem;border-radius:8px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg);font-size:.82rem;"><strong>Recalage terrain (Open-Elevation / MNT) non appliqué :</strong> cette sortie a été traitée uniquement en local, ce qui explique les ${negA} points encore sous 0 m. Pour les corriger, cliquez sur <em>Choisir le FIT original</em> puis activez la comparaison d’altitude.</p>` : ""}
               </div>
             </section>
             <section class="card">
