@@ -71,8 +71,16 @@ module.exports = async (req, res) => {
       `,
       sql`
         SELECT
-          (SELECT COUNT(*)::int FROM garmin_activities WHERE garmin_user_id = ${uid}) AS activity_count,
-          (SELECT COALESCE(SUM(distance_meters), 0) FROM garmin_activities WHERE garmin_user_id = ${uid}) AS distance_meters
+          COUNT(*)::int AS activity_count,
+          COALESCE(SUM(distance_meters), 0) AS distance_meters,
+          COUNT(*) FILTER (WHERE track_json IS NOT NULL)::int AS processed_count,
+          COUNT(*) FILTER (WHERE COALESCE((track_json->>'dem')::boolean, FALSE))::int AS dem_count,
+          COALESCE(SUM(COALESCE((track_json->>'an_b')::int, 0)), 0)::int AS anomalies_total,
+          COALESCE(SUM(COALESCE((track_json->>'neg_b')::int, 0)), 0)::int AS neg_total,
+          AVG((track_json->>'sc_b')::float) AS avg_sc_b,
+          AVG(COALESCE((track_json->>'sc_a')::float, (raw_json->>'reliability_score')::float)) AS avg_sc_a
+        FROM garmin_activities
+        WHERE garmin_user_id = ${uid}
       `,
     ]);
     const user = userRows[0] || {};
@@ -82,8 +90,17 @@ module.exports = async (req, res) => {
     const weeklyGoalKm = user.weekly_goal_km != null ? Number(user.weekly_goal_km) : "";
     const avatarInitials = initialsFrom(displayName, "AT");
 
-    const activityCount = counts[0] ? Number(counts[0].activity_count || 0) : activities.length;
-    const totalKm = counts[0] ? Number(counts[0].distance_meters || 0) / 1000 : 0;
+    const cRow = counts[0] || {};
+    const activityCount = Number(cRow.activity_count ?? activities.length);
+    const totalKm = Number(cRow.distance_meters || 0) / 1000;
+    const processedCount = Number(cRow.processed_count || 0);
+    const demCount = Number(cRow.dem_count || 0);
+    const localCount = Math.max(0, processedCount - demCount);
+    const anomaliesTotal = Number(cRow.anomalies_total || 0);
+    const negTotal = Number(cRow.neg_total || 0);
+    const avgScB = cRow.avg_sc_b != null ? Math.round(Number(cRow.avg_sc_b)) : null;
+    const avgScA = cRow.avg_sc_a != null ? Math.round(Number(cRow.avg_sc_a)) : null;
+    const avgScColor = avgScA == null ? "var(--muted)" : avgScA >= 85 ? "var(--good-fg)" : avgScA >= 60 ? "var(--warn-fg)" : "var(--bad-fg)";
     const rhrRow = health.find((h) => h.rhr_bpm != null);
     const hrvRow = health.find((h) => h.hrv_avg_ms != null);
     const sleepRow = health.find((h) => h.sleep_seconds != null && Number(h.sleep_seconds) >= 7200) || health.find((h) => h.sleep_seconds != null);
@@ -648,19 +665,19 @@ module.exports = async (req, res) => {
                 <div class="kpi-sub">${totalKm.toFixed(1)} km</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label" data-i18n="kpi_rhr">FC de repos</div>
-                <div class="kpi-value" style="color:var(--bad-fg);">${latestRhr != null ? `${latestRhr} bpm` : "—"}</div>
-                <div class="kpi-sub">${rhrRow ? escapeHtml(rhrRow.calendar_date) : "—"}</div>
+                <div class="kpi-label" data-i18n="kpi_processed">Traitées (RetraceIt)</div>
+                <div class="kpi-value" style="color:var(--good-fg);">${processedCount}<span style="font-size:1rem;color:var(--muted);font-weight:500;"> / ${activityCount}</span></div>
+                <div class="kpi-sub" data-i18n="kpi_processed_sub" data-dem="${demCount}" data-local="${localCount}">MNT : ${demCount} · Local : ${localCount}</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label">HRV nocturne</div>
-                <div class="kpi-value" style="color:var(--good-fg);">${latestHrv != null ? `${Math.round(Number(latestHrv))} ms` : "—"}</div>
-                <div class="kpi-sub">${hrvRow ? escapeHtml(hrvRow.calendar_date) : "—"}</div>
+                <div class="kpi-label" data-i18n="kpi_anomalies">Anomalies détectées</div>
+                <div class="kpi-value" style="color:${anomaliesTotal > 0 ? "var(--warn-fg)" : "var(--good-fg)"};">${anomaliesTotal}</div>
+                <div class="kpi-sub">${negTotal} pts &lt; 0 m</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label" data-i18n="kpi_sleep">Sommeil</div>
-                <div class="kpi-value" style="color:#38bdf8;">${latestSleep != null ? fmtDuration(Number(latestSleep)) : "—"}</div>
-                <div class="kpi-sub">${sleepRow ? escapeHtml(sleepRow.calendar_date) : "—"}</div>
+                <div class="kpi-label" data-i18n="kpi_avg_score">Score moyen</div>
+                <div class="kpi-value" style="color:${avgScColor};">${avgScA != null ? `${avgScA}<span style="font-size:1rem;color:var(--muted);font-weight:500;">/100</span>` : "—"}</div>
+                <div class="kpi-sub">${avgScB != null && avgScA != null ? `<span data-i18n="kpi_avg_before">Brut</span> ${avgScB} → ${avgScA}/100` : "—"}</div>
               </div>
             </div>`
       }
@@ -811,8 +828,10 @@ module.exports = async (req, res) => {
           greet_name: (n) => "Bonjour, " + n,
           goal_fmt: (g) => "Objectif " + g + " km/sem",
           kpi_acts: "Activités synchronisées",
-          kpi_rhr: "FC de repos",
-          kpi_sleep: "Sommeil",
+          kpi_processed: "Traitées (RetraceIt)",
+          kpi_anomalies: "Anomalies détectées",
+          kpi_avg_score: "Score moyen",
+          kpi_avg_before: "Brut",
           kpi_latest: "Dernière valeur reçue",
           tabs_aria: "Vues du tableau de bord",
           tab_acts: "Activités (${activityCount})",
@@ -895,8 +914,10 @@ module.exports = async (req, res) => {
           greet_name: (n) => "Welcome back, " + n,
           goal_fmt: (g) => "Goal " + g + " km/wk",
           kpi_acts: "Synced activities",
-          kpi_rhr: "Resting HR",
-          kpi_sleep: "Sleep",
+          kpi_processed: "Processed (RetraceIt)",
+          kpi_anomalies: "Anomalies detected",
+          kpi_avg_score: "Average score",
+          kpi_avg_before: "Raw",
           kpi_latest: "Latest received value",
           tabs_aria: "Dashboard views",
           tab_acts: "Activities (${activityCount})",
@@ -964,6 +985,11 @@ module.exports = async (req, res) => {
           if (typeof dict[key] === "string") {
             const sc = el.getAttribute("data-score");
             el.textContent = sc != null ? dict[key] + " · " + sc + "/100" : dict[key];
+          }
+          if (key === "kpi_processed_sub") {
+            const dem = el.getAttribute("data-dem") || "0";
+            const loc = el.getAttribute("data-local") || "0";
+            el.textContent = (lang === "en" ? "DEM: " : "MNT : ") + dem + " · Local: " + loc;
           }
         });
         document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
