@@ -842,6 +842,7 @@ module.exports = async (req, res) => {
           empty_act: "Vos futures sorties Garmin apparaîtront ici automatiquement après votre prochaine synchronisation. En attendant, vous pouvez vérifier tout de suite une sortie passée avec son fichier .FIT.",
           empty_health: "Aucune donnée santé reçue pour l'instant (sommeil, FC repos, HRV, stress et Body Battery arriveront automatiquement après synchronisation Garmin).",
           privacy: "Politique de confidentialité",
+          nav_privacy: "Confidentialité",
         },
         en: {
           skip_link: "Skip to main content",
@@ -925,6 +926,7 @@ module.exports = async (req, res) => {
           empty_act: "Future Garmin workouts will appear here automatically after your next sync. In the meantime, you can check a past workout right away with its .FIT file.",
           empty_health: "No health data received yet (sleep, resting HR, HRV, stress, and Body Battery arrive automatically after Garmin sync).",
           privacy: "Privacy Policy",
+          nav_privacy: "Privacy",
         },
       };
 
@@ -989,7 +991,7 @@ module.exports = async (req, res) => {
         if (profileState.weeklyGoalKm) parts.push(dict.goal_fmt(profileState.weeklyGoalKm));
         document.getElementById("profile-meta").textContent = parts.join(" · ");
         const chipLabel = document.getElementById("topbar-user-name");
-        if (chipLabel) chipLabel.textContent = name || "Mon compte";
+        if (chipLabel) chipLabel.textContent = name || (document.documentElement.lang === "en" ? "My account" : "Mon compte");
       }
 
       document.querySelectorAll("[data-lang]").forEach((btn) =>
