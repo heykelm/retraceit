@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+
+# Local RetraceIt data & secrets
+.retraceit/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+
+# Activity files (keep only anonymized test fixtures)
+*.fit
+*.FIT
+*.gpx
+*.GPX
+!tests/fixtures/*.fit
+!tests/fixtures/*.FIT
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Benchmark: real activities are private, results are generated
+benchmarks/data/
+benchmarks/results/
+
+# Local launch docs & generated artifacts
+/output/

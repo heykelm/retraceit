@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "1.0",
+  "version": "1.0",
+  "date": "2027-01-01",
+  "author": "Smart Solutionz",
+  "syntheticOnly": true,
+  "containsRealGpsData": false,
+  "sourceFiles": {
+    "browserEngine": "public-site/analyzer.js",
+    "benchmarkReader": "src/retraceit/bench/sources.py",
+    "elevationModule": "src/retraceit/analysis/altitude.py"
+  },
+  "scoring": {
+    "type": "anomaly_based_quality_indicator",
+    "isProofOfTrueDistance": false,
+    "range": [0, 100],
+    "missingGpsScore": null,
+    "missingGpsLabel": "N/A",
+    "formula": "score = max(0, min(100, round(100 - sum(4 + severity * 12 * (0.5 + min(1, span / max(20, recordCount * 0.02)))))))",
+    "badgeThresholds": {
+      "goodMin": 85,
+      "warnMin": 60,
+      "badBelow": 60
+    }
+  },
+  "thresholds": {
+    "gpsJump": {
+      "runningMaxSpeedMps": 12.0,
+      "cyclingMaxSpeedMps": 28.0,
+      "groupMaxGap": 2,
+      "severityFormula": "min(1, peakSpeedMps / (maxSpeedMps * 2))"
+    },
+    "altitudeSlope": {
+      "minHorizontalStepM": 3.0,
+      "maxGradePercent": 45.0,
+      "groupMaxGap": 3,
+      "severityFormula": "min(1, peakGradePercent / 100)"
+    },
+    "altitudeDrift": {
+      "minAltitudeM": -5.0,
+      "groupMaxGap": 3,
+      "severityFormula": "min(1, abs(minAltitudeM) / 50)"
+    },
+    "signalGap": {
+      "maxGapSeconds": 15.0,
+      "grouped": false,
+      "severityFormula": "min(1, dtSeconds / 60)"
+    },
+    "insufficientGps": {
+      "minValidGpsPoints": 2
+    }
+  },
+  "elevationGainConvention": {
+    "canonicalMetric": "filtered_hysteresis",
+    "defaultMinStepM": 3.0,
+    "rawMinStepM": 0.0,
+    "note": "Filtered cumulative D+ (3.0 m hysteresis) suppresses ±1 m barometric/GPS oscillation noise; raw cumulative D+ (min_step_m=0.0) is reported separately and never conflated."
+  },
+  "limits": {
+    "openElevationOptIn": true,
+    "openElevationMaxSamples": 150,
+    "openElevationBatchSize": 100,
+    "openElevationCoordinateDecimals": 5,
+    "refusedFitCases": [
+      "truncated_or_integrity_failed_fit",
+      "missing_or_mismatched_record_messages",
+      "multisport_multiple_sessions",
+      "activity_num_sessions_gt_1",
+      "developer_data_id_or_field_description_messages",
+      "record_or_message_developer_fields",
+      "unsupported_fit_message_types"
+    ],
+    "localRepairSmoothingHalfWindow": 4,
+    "demSmoothingHalfWindow": 5
+  },
+  "cases": [
+    {
+      "id": "piste-healthy",
+      "file": "piste.fit",
+      "kind": "healthy_track",
+      "synthetic": true,
+      "lapsCount": 5,
+      "lapDistanceM": 404.0,
+      "totalDistanceM": 2020.0,
+      "ascentFilteredM": 20.0,
+      "avgSpeedMps": 4.04,
+      "scoreBefore": 100,
+      "scoreAfter": 100,
+      "anomaliesBefore": 0,
+      "anomaliesAfter": 0,
+      "gpsInsufficient": false
+    },
+    {
+      "id": "piste-sauts-repairable",
+      "file": "piste-sauts.fit",
+      "kind": "repairable_gps_jumps",
+      "synthetic": true,
+      "injectedIssues": "2 synthetic GPS jumps",
+      "lapsCount": 5,
+      "distanceBeforeM": 2020.0,
+      "distanceAfterSessionM": 1997.16,
+      "distanceAfterLastRecordM": 1997.16,
+      "sessionLastRecordGapM": 0.0,
+      "lapDistanceAfterM": 399.43,
+      "lapsSumAfterM": 1997.15,
+      "fitRoundingDiffM": 0.01,
+      "ascentFilteredM": 20.0,
+      "avgSpeedAfterMps": 3.994,
+      "gpsInsufficient": false
+    },
+    {
+      "id": "tapis-no-gps",
+      "file": "tapis.fit",
+      "kind": "insufficient_gps",
+      "synthetic": true,
+      "distancePreservedM": 300.0,
+      "gpsInsufficient": true,
+      "score": null,
+      "scoreLabel": "N/A",
+      "gpxExportEnabled": false,
+      "demRecalibrationEnabled": false
+    },
+    {
+      "id": "demo-browser-local",
+      "file": "demo-seaside-run.fit",
+      "kind": "synthetic_browser_demo",
+      "synthetic": true,
+      "pointCount": 180,
+      "demUsed": false,
+      "baroDemCorr": null,
+      "before": {
+        "score": 28,
+        "dPlusFilteredM": 87.36,
+        "anomalies": 7
+      },
+      "after": {
+        "score": 84,
+        "dPlusFilteredM": 42.42,
+        "anomalies": 2
+      }
+    }
+  ],
+  "elevationGainBenchmarks": [
+    {
+      "id": "oscillation-noise-1m",
+      "description": "±1 m oscillation noise",
+      "rawCumulativeM": 5.0,
+      "rawMinStepM": 0.0,
+      "filteredHysteresisM": 0.0,
+      "filteredMinStepM": 3.0
+    },
+    {
+      "id": "steady-climb-2m",
+      "description": "Steady climb (+2 m steps, 100 m to 112 m)",
+      "startAltitudeM": 100.0,
+      "endAltitudeM": 112.0,
+      "stepM": 2.0,
+      "rawCumulativeM": 12.0,
+      "rawMinStepM": 0.0,
+      "filteredHysteresisM": 12.0,
+      "filteredMinStepM": 3.0
+    }
+  ]
+}

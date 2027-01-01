@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Activités</h1>
+    <p class="subtitle">Ce que Garmin enregistre vs ce que RetraceIt audite et répare — 100 % local</p>
+  </div>
+  <a class="btn-secondary" href="/wellness">Voir Santé & Récupération →</a>
+</div>
+
+{% if audit_overview.analyzed > 0 %}
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Activités auditées</div>
+      <div class="kpi-value">{{ audit_overview.analyzed }} <span class="activity-meta">/ {{ audit_overview.total }}</span></div>
+      <div class="kpi-sub">Fichiers FIT locaux</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Score moyen Indoor</div>
+      <div class="kpi-value" style="color: var(--good-fg);">{{ "%.1f"|format(audit_overview.indoor_avg) if audit_overview.indoor_avg is not none else "—" }}/100</div>
+      <div class="kpi-sub">HIIT, respiration (sans baro)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Score moyen Outdoor</div>
+      <div class="kpi-value" style="color: {% if audit_overview.outdoor_avg is not none and audit_overview.outdoor_avg < 60 %}var(--bad-fg){% else %}var(--warn-fg){% endif %};">{{ "%.1f"|format(audit_overview.outdoor_avg) if audit_overview.outdoor_avg is not none else "—" }}/100</div>
+      <div class="kpi-sub">Dérives baro / pentes détectées</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Sorties à corriger (&lt; 60)</div>
+      <div class="kpi-value" style="color: var(--bad-fg);">{{ audit_overview.low_count }}</div>
+      <div class="kpi-sub">Éligibles au recalage MNT</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h3>Fiabilité capteur par sport (RetraceIt Audit)</h3>
+    <div class="bar-list">
+      {% for s in audit_overview.sports %}
+        <div class="bar-row">
+          <div class="bar-label">{{ s.sport }} <span class="activity-meta">({{ s.count }})</span></div>
+          <div class="bar-track">
+            <div class="bar-fill {% if s.avg >= 85 %}bar-good{% elif s.avg >= 60 %}bar-warn{% else %}bar-bad{% endif %}" style="width: {{ s.avg }}%;"></div>
+          </div>
+          <div class="bar-value">{{ "%.0f"|format(s.avg) }}/100</div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="card">
+  <h3>Historique complet ({{ activities|length }})</h3>
+  {% if activities %}
+    <div class="activity-list">
+      {% for activity in activities %}
+        <a class="activity-row" href="/activities/{{ activity.id }}">
+          <div>
+            <div class="activity-title">{{ activity.name or (activity.sport or "Activité") }}</div>
+            <div class="activity-meta">{{ activity.sport or "?" }} · #{{ activity.id }} · {{ activity.started_at or "Date inconnue" }}</div>
+          </div>
+          <div class="activity-right">
+            {% set score = activity.reliability_score %}
+            <span class="badge {% if score is none %}badge-muted{% elif score >= 85 %}badge-good{% elif score >= 60 %}badge-warn{% else %}badge-bad{% endif %}">
+              {% if score is not none %}{{ score }}/100{% else %}Analyser{% endif %}
+            </span>
+            <span class="arrow">→</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Aucune activité indexée pour le moment. Lance <code>uv run retraceit sync</code> dans ton terminal.</p>
+  {% endif %}
+</section>
+
+<section class="card card-subtle">
+  <h3>Connexion Garmin (API personnelle)</h3>
+  <p>
+    Clé gérée via le trousseau macOS/Linux (<code>retraceit login</code>).
+    <a href="{{ garmin_key_url }}" target="_blank" rel="noreferrer">Gérer ma clé sur Garmin Connect</a>.
+  </p>
+</section>
+{% endblock %}

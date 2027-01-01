@@ -1,0 +1,39 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/auth/garmin/login", "destination": "/api/auth/garmin/login" },
+    { "source": "/auth/garmin/callback", "destination": "/api/auth/garmin/callback" },
+    { "source": "/auth/garmin/logout", "destination": "/api/auth/garmin/logout" },
+    { "source": "/auth/garmin/unlink", "destination": "/api/auth/garmin/unlink" },
+    { "source": "/auth/garmin/delete", "destination": "/api/auth/garmin/delete" },
+    { "source": "/dashboard", "destination": "/api/dashboard" },
+    { "source": "/activity", "destination": "/api/activity" }
+  ],
+  "headers": [
+    {
+      "source": "/dashboard",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/activity",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/auth/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "RetraceIt",
+  "short_name": "RetraceIt",
+  "description": "Audit & repair smartwatch .FIT files and compare Garmin raw vs repaired metrics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "300x300",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

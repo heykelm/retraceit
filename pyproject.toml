@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "retraceit"
+version = "0.1.0"
+description = "Local-first open source tool to sync, analyze, and fix Garmin FIT activities."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "heykelm", email = "heykelm@gmail.com" }]
+dependencies = [
+    "typer>=0.12.0",
+    "httpx>=0.27.0",
+    "keyring>=25.0.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pyproj>=3.7.0",
+    "scipy>=1.14.0",
+    "fitdecode>=0.10.0",
+    "fit-tool>=0.10.0",
+]
+
+[project.optional-dependencies]
+dem = [
+    "rasterio>=1.4.0",
+]
+web = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "jinja2>=3.1.4",
+]
+bench = [
+    "matplotlib>=3.9.0",
+    "pyyaml>=6.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+all = [
+    "retraceit[dem,web,dev,bench]",
+]
+
+[project.scripts]
+retraceit = "retraceit.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/retraceit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]

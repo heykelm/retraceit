@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#070709" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Analyse gratuite de fichiers FIT et de traces GPS | RetraceIt</title>
+    <meta name="description" content="Votre distance ou votre dénivelé vous surprend ? Analysez un fichier FIT dans votre navigateur, repérez les écarts sur la carte et comparez la correction proposée." />
+    <link rel="canonical" href="https://retraceit.smartsolutionz.fr/" />
+    <link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/" />
+    <link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en" />
+    <link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RetraceIt" />
+    <meta property="og:title" content="Analyse gratuite de fichiers FIT et de traces GPS | RetraceIt" />
+    <meta property="og:description" content="Votre distance ou votre dénivelé vous surprend ? Analysez un fichier FIT dans votre navigateur, repérez les écarts sur la carte et comparez la correction proposée." />
+    <meta property="og:url" content="https://retraceit.smartsolutionz.fr/" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Analyse gratuite de fichiers FIT et de traces GPS | RetraceIt" />
+    <meta name="twitter:description" content="Votre distance ou votre dénivelé vous surprend ? Analysez un fichier FIT dans votre navigateur, repérez les écarts sur la carte et comparez la correction proposée." />
+    <meta name="twitter:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta name="twitter:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "RetraceIt",
+        "url": "https://retraceit.smartsolutionz.fr/",
+        "inLanguage": "fr",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Any",
+        "description": "Votre distance ou votre dénivelé vous surprend ? Analysez un fichier FIT dans votre navigateur, repérez les écarts sur la carte et comparez la correction proposée.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <link rel="stylesheet" href="/site.css" />
+    <script>
+      (function () {
+        const t = localStorage.getItem("rt_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content" data-i18n="skip_link">Aller au contenu principal</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span>RetraceIt</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-menu-toggle"
+          id="nav-menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu-panel"
+          aria-haspopup="true"
+          data-i18n-aria-label="menu_open"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+          <span class="nav-menu-label" data-i18n="menu_btn">Menu</span>
+        </button>
+
+        <nav class="topbar-right" id="nav-menu-panel" aria-label="Navigation principale" data-i18n-aria-label="nav_aria">
+          <div class="nav-links-group">
+            <a class="nav-link active" href="/" aria-current="page" data-i18n="nav_analyzer">Analyseur .FIT</a>
+            <a class="nav-link" href="/privacy" data-i18n="privacy">Confidentialité</a>
+          </div>
+          <div class="nav-controls-group">
+            <a class="user-chip" id="topbar-user" href="/dashboard" style="display:none;"><span class="user-dot"></span><span id="topbar-user-name">Garmin</span></a>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label" data-i18n="lang_label">Langue</span>
+              <div class="control-group" role="group" aria-label="Langue" data-i18n-aria-label="lang_label">
+                <a class="ctrl-btn active" href="/" hreflang="fr" lang="fr" data-lang="fr" aria-current="page" style="text-decoration:none;display:inline-flex;align-items:center;">FR</a>
+                <a class="ctrl-btn" href="/en" hreflang="en" lang="en" data-lang="en" style="text-decoration:none;display:inline-flex;align-items:center;">EN</a>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label" data-i18n="theme_label">Thème</span>
+              <div class="control-group" role="group" aria-label="Thème" data-i18n-aria-label="theme_label">
+                <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-label="Changer de thème" data-i18n-aria-label="theme_toggle_aria">
+                  <span aria-hidden="true">☀︎ / ☾</span>
+                  <span class="theme-btn-text" id="theme-toggle-text">Sombre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container" tabindex="-1">
+      <span class="hero-badge"><span class="hero-dot"></span><span data-i18n="badge">Gratuit · Sans compte · Original préservé</span></span>
+      <h1 data-i18n="title">Votre montre a fait un détour ?</h1>
+      <p class="lead" data-i18n="lead">
+        Vérifiez la distance et le dénivelé de votre sortie. Repérez les passages suspects sur la carte avant de décider si vous voulez les corriger.
+      </p>
+      <div class="cta-row hero-cta-row">
+        <button id="btn-cta-analyze" class="btn-primary" type="button" data-i18n="cta_analyze">Analyser ma sortie</button>
+        <button id="btn-demo" class="btn-secondary" type="button" data-i18n="cta_demo">Voir un exemple →</button>
+      </div>
+
+      <div class="upload-area">
+        <input type="file" id="fit-input" accept=".fit,.FIT" hidden />
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropzone-sub">
+          <strong data-i18n="drop_title">Déposez votre fichier .FIT ici, ou touchez pour choisir</strong>
+          <p id="dropzone-sub" data-i18n="drop_sub">Votre fichier ne quitte jamais votre appareil · Mobile &amp; Desktop</p>
+        </div>
+
+        <div class="fit-help-wrap">
+          <button
+            type="button"
+            class="fit-help-toggle"
+            id="fit-help-toggle"
+            aria-expanded="false"
+            aria-controls="fit-help-panel"
+            data-i18n="fit_help_btn"
+          >
+            Où trouver mon fichier FIT ?
+          </button>
+          <div class="fit-help-panel" id="fit-help-panel" hidden>
+            <p class="fit-help-intro" data-i18n="fit_help_intro">Exportez le fichier original depuis votre plateforme de montre :</p>
+            <ul class="fit-help-list">
+              <li data-i18n="fit_help_garmin">Garmin Connect (web) : ouvrez l'activité → icône engrenage → « Exporter l'original » (télécharge une archive .zip — extrayez-la / décompressez-la d'abord pour obtenir le fichier .FIT).</li>
+              <li data-i18n="fit_help_coros">Coros / Suunto / Polar : ouvrez la sortie sur l'app ou le web → Exporter → format .FIT.</li>
+              <li data-i18n="fit_help_usb">Via câble USB : ouvrez la montre sur ordinateur → dossier GARMIN/ACTIVITY → copiez le dernier fichier .FIT.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p id="upload-status" role="status" aria-live="polite" style="color:var(--muted);font-size:.86rem;margin-top:.6rem;"></p>
+
+      <section id="results" hidden tabindex="-1" aria-labelledby="res-file-title">
+        <div class="card verdict-card">
+          <div class="profile-hero">
+            <h3 id="res-file-title" tabindex="-1" style="margin:0;">Activité</h3>
+            <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;">
+              <span id="score-before" class="badge"></span>
+              <span aria-hidden="true">→</span>
+              <span id="score-after" class="badge badge-lg"></span>
+            </div>
+          </div>
+          <p id="verdict-text" aria-live="polite" style="color:var(--text-soft);font-size:.94rem;margin:.7rem 0 0;"></p>
+          <div id="verdict-summary" class="verdict-summary" hidden></div>
+          <div class="cta-row" style="margin-top:1rem;">
+            <button id="btn-dl-fit" class="btn-primary" type="button" data-i18n="btn_fit">Télécharger la copie .FIT</button>
+            <button id="btn-dl-gpx" class="btn-secondary" type="button" data-i18n="btn_gpx">Télécharger la copie .GPX</button>
+            <button id="btn-dem" class="btn-secondary" type="button" data-i18n="btn_dem">Comparer l’altitude au terrain (Open-Elevation)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Carte — Trace originale (orange pointillé) vs estimation RetraceIt (bleu continu)</h3>
+          <div id="map" class="map-box"></div>
+        </div>
+
+        <div class="card">
+          <h3>Comparaison montre / estimation</h3>
+          <div id="compare-bars" class="compare-bars"></div>
+        </div>
+
+        <div class="card">
+          <h3>Profil d’altitude — Original (orange) vs estimation (bleu)</h3>
+          <canvas id="elevation-chart" width="900" height="220" class="chart-canvas"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Passages à vérifier</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Segment</th><th>Gravité</th><th>Détail</th></tr></thead>
+              <tbody id="anomaly-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside class="privacy-summary-card" aria-labelledby="privacy-summary-title">
+        <h2 class="privacy-summary-title" id="privacy-summary-title">Vos données et ce qui quitte votre appareil</h2>
+        <ul class="privacy-summary-list">
+          <li><strong>Analyse locale :</strong> le fichier FIT est lu dans votre navigateur et votre fichier original reste intact.</li>
+          <li><strong>Fond de carte :</strong> l’affichage de la carte charge des tuiles depuis un service externe (OpenStreetMap).</li>
+          <li><strong>Altitude terrain (facultatif) :</strong> sur confirmation explicite uniquement, jusqu’à 150 positions sont envoyées à Open-Elevation.</li>
+        </ul>
+      </aside>
+
+      <!-- E03: nouvelles connexions Garmin suspendues tant que B10/F03 ne sont pas validés (les comptes existants gardent /dashboard via la barre de navigation). -->
+      <div class="card" id="garmin-connect-card" hidden style="margin-top:1.1rem;">
+        <div class="profile-hero">
+          <div>
+            <h3 style="margin:0 0 .25rem;" data-i18n="oauth_title">Connecter votre compte Garmin</h3>
+            <p style="color:var(--muted);font-size:.88rem;margin:0;" data-i18n="oauth_sub">
+              Pour les prochaines sorties, vous pouvez connecter Garmin. Pour une sortie passée, choisissez son fichier FIT.
+            </p>
+          </div>
+          <div class="cta-row">
+            <a class="btn-primary" href="/auth/garmin/login" data-i18n="oauth_btn">Connecter Garmin →</a>
+            <a class="btn-secondary" href="/dashboard">Dashboard</a>
+          </div>
+        </div>
+      </div>
+
+      <dialog id="dem-consent-dialog" class="consent-dialog" aria-labelledby="dem-consent-title" aria-describedby="dem-consent-desc">
+        <h3 id="dem-consent-title">Comparer l’altitude au terrain ?</h3>
+        <p id="dem-consent-desc">Pour comparer l’altitude au terrain, RetraceIt enverra jusqu’à 150 positions du parcours à Open-Elevation.</p>
+        <p class="consent-dialog-note">Aucune donnée n’est envoyée sans votre accord. Votre analyse locale reste disponible si vous restez en local.</p>
+        <div class="consent-dialog-actions">
+          <button id="btn-dem-cancel" class="btn-secondary" type="button">Rester en local</button>
+          <button id="btn-dem-confirm" class="btn-primary" type="button">Envoyer et comparer</button>
+        </div>
+      </dialog>
+    </main>
+
+    <footer>
+      <nav aria-label="Guides et méthode" style="margin-bottom:.65rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem .9rem;">
+        <a href="/guides/trouver-fichier-fit-garmin">Trouver son fichier FIT</a>
+        <a href="/guides/distance-gps-incorrecte">Distance GPS incorrecte</a>
+        <a href="/guides/denivele-garmin-strava">Dénivelé Garmin vs Strava</a>
+        <a href="/methode">Méthode</a>
+      </nav>
+      Smart Solutions · <a href="/privacy" data-i18n="privacy">Politique de confidentialité</a> · <a href="mailto:heykelm@gmail.com">heykelm@gmail.com</a>
+    </footer>
+
+    <script>
+      const I18N = {
+        fr: {
+          skip_link: "Aller au contenu principal",
+          menu_btn: "Menu",
+          menu_open: "Ouvrir le menu de navigation",
+          menu_close: "Fermer le menu de navigation",
+          nav_aria: "Navigation principale",
+          nav_analyzer: "Analyseur .FIT",
+          nav_dashboard: "Dashboard",
+          privacy: "Confidentialité",
+          lang_label: "Langue",
+          theme_label: "Thème",
+          theme_toggle_aria: "Changer de thème",
+          theme_dark: "Sombre",
+          theme_light: "Clair",
+          badge: "Gratuit · Sans compte · Original préservé",
+          title: "Votre montre a fait un détour ?",
+          lead: "Vérifiez la distance et le dénivelé de votre sortie. Repérez les passages suspects sur la carte avant de décider si vous voulez les corriger.",
+          cta_analyze: "Analyser ma sortie",
+          cta_demo: "Voir un exemple →",
+          drop_title: "Déposez votre fichier .FIT ici, ou touchez pour choisir",
+          drop_sub: "Votre fichier ne quitte jamais votre appareil · Mobile & Desktop",
+          fit_help_btn: "Où trouver mon fichier FIT ?",
+          fit_help_intro: "Exportez le fichier original depuis votre plateforme de montre :",
+          fit_help_garmin: "Garmin Connect (web) : ouvrez l'activité → icône engrenage → « Exporter l'original » (télécharge une archive .zip — extrayez-la / décompressez-la d'abord pour obtenir le fichier .FIT).",
+          fit_help_coros: "Coros / Suunto / Polar : ouvrez la sortie sur l'app ou le web → Exporter → format .FIT.",
+          fit_help_usb: "Via câble USB : ouvrez la montre sur ordinateur → dossier GARMIN/ACTIVITY → copiez le dernier fichier .FIT.",
+          oauth_title: "Connecter votre compte Garmin",
+          oauth_sub: "Pour les prochaines sorties, vous pouvez connecter Garmin. Pour une sortie passée, choisissez son fichier FIT.",
+          oauth_btn: "Connecter Garmin →",
+          btn_dem: "Comparer l’altitude au terrain (Open-Elevation)",
+          btn_fit: "Télécharger la copie .FIT",
+          btn_gpx: "Télécharger la copie .GPX",
+        },
+        en: {
+          skip_link: "Skip to main content",
+          menu_btn: "Menu",
+          menu_open: "Open navigation menu",
+          menu_close: "Close navigation menu",
+          nav_aria: "Primary navigation",
+          nav_analyzer: ".FIT Analyzer",
+          nav_dashboard: "Dashboard",
+          privacy: "Privacy",
+          lang_label: "Language",
+          theme_label: "Theme",
+          theme_toggle_aria: "Toggle theme",
+          theme_dark: "Dark",
+          theme_light: "Light",
+          badge: "Free · No account needed · Original file preserved",
+          title: "Did your watch take a detour?",
+          lead: "Check your GPS track, catch distance or elevation errors, and fix your activity in a few clicks — right inside your browser.",
+          cta_analyze: "Analyze my activity",
+          cta_demo: "See a demo →",
+          drop_title: "Drop your .FIT file here, or tap to choose",
+          drop_sub: "Your file never leaves your device · Mobile & Desktop",
+          fit_help_btn: "Where do I find my FIT file?",
+          fit_help_intro: "Export the original file from your watch platform:",
+          fit_help_garmin: "Garmin Connect (web): open the activity → gear icon → \"Export Original\" (downloads a .zip archive — extract/unzip it first to get the .FIT file).",
+          fit_help_coros: "Coros / Suunto / Polar: open the workout in the app or web → Export → .FIT format.",
+          fit_help_usb: "Via USB cable: mount the watch on your computer → GARMIN/ACTIVITY folder → copy the latest .FIT file.",
+          oauth_title: "Connect your Garmin account",
+          oauth_sub: "Connect Garmin to check future activities. For a past workout, choose its FIT file.",
+          oauth_btn: "Connect Garmin →",
+          btn_dem: "Compare elevation to terrain (Open-Elevation)",
+          btn_fit: "Download .FIT copy",
+          btn_gpx: "Download .GPX copy",
+        },
+      };
+
+      function getCurrentLang() {
+        return document.documentElement.lang === "en" ? "en" : "fr";
+      }
+
+      function updateThemeLabel() {
+        const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        const dict = I18N[getCurrentLang()];
+        const textEl = document.getElementById("theme-toggle-text");
+        if (textEl) textEl.textContent = theme === "light" ? dict.theme_light : dict.theme_dark;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#fafafa" : "#070709");
+      }
+
+      function updateMenuAriaLabel(isOpen) {
+        const menuToggle = document.getElementById("nav-menu-toggle");
+        if (!menuToggle) return;
+        const dict = I18N[getCurrentLang()];
+        menuToggle.setAttribute("aria-label", isOpen ? dict.menu_close : dict.menu_open);
+      }
+
+      function applyLang(l) {
+        const lang = l === "en" ? "en" : "fr";
+        localStorage.setItem("rt_lang", lang);
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-lang]").forEach((b) => {
+          const isActive = b.dataset.lang === lang;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-pressed", String(isActive));
+        });
+        const dict = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-aria-label");
+          if (dict[key]) el.setAttribute("aria-label", dict[key]);
+        });
+        const menuToggle = document.getElementById("nav-menu-toggle");
+        if (menuToggle) updateMenuAriaLabel(menuToggle.getAttribute("aria-expanded") === "true");
+        updateThemeLabel();
+      }
+
+      // Explicit URL (/ vs /en) always governs the rendered language; never override from localStorage.
+      document.querySelectorAll("[data-lang]").forEach((el) =>
+        el.addEventListener("click", () => {
+          localStorage.setItem("rt_lang", el.dataset.lang === "en" ? "en" : "fr");
+        })
+      );
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("rt_theme", next);
+        updateThemeLabel();
+      });
+
+      const menuToggle = document.getElementById("nav-menu-toggle");
+      const menuPanel = document.getElementById("nav-menu-panel");
+      if (menuToggle && menuPanel) {
+        const setMenuOpen = (open, restoreFocus = false) => {
+          menuToggle.setAttribute("aria-expanded", String(open));
+          menuPanel.classList.toggle("is-open", open);
+          updateMenuAriaLabel(open);
+          if (!open && restoreFocus) menuToggle.focus();
+        };
+
+        menuToggle.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+            e.preventDefault();
+            setMenuOpen(false, true);
+          }
+        });
+
+        document.addEventListener("click", (e) => {
+          if (
+            menuToggle.getAttribute("aria-expanded") === "true" &&
+            !menuPanel.contains(e.target) &&
+            !menuToggle.contains(e.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 640 && menuToggle.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      const fitHelpToggle = document.getElementById("fit-help-toggle");
+      const fitHelpPanel = document.getElementById("fit-help-panel");
+      if (fitHelpToggle && fitHelpPanel) {
+        fitHelpToggle.addEventListener("click", () => {
+          const next = fitHelpToggle.getAttribute("aria-expanded") !== "true";
+          fitHelpToggle.setAttribute("aria-expanded", String(next));
+          fitHelpPanel.hidden = !next;
+        });
+      }
+
+      const dropzoneEl = document.getElementById("dropzone");
+      const fitInputEl = document.getElementById("fit-input");
+      if (dropzoneEl && fitInputEl) {
+        dropzoneEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fitInputEl.click();
+          }
+        });
+      }
+
+      updateThemeLabel();
+      updateMenuAriaLabel(false);
+
+      fetch("/api/auth/me", { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((me) => {
+          if (me && me.connected) {
+            const chip = document.getElementById("topbar-user");
+            const label = document.getElementById("topbar-user-name");
+            if (chip && label) {
+              label.textContent = me.name || `Garmin · ${me.uid}`;
+              chip.style.display = "inline-flex";
+            }
+          }
+        })
+        .catch(() => {});
+    </script>
+    <script type="module" src="/analyzer.js"></script>
+  </body>
+</html>

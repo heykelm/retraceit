@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}RetraceIt — Santé & Récupération{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Santé & Récupération</h1>
+    <p class="subtitle">{{ audit.n_days }} jour(s) synchronisés · Sommeil, FC continue 24h, HRV nocturne, Body Battery & Stress</p>
+  </div>
+</div>
+
+<div class="disclaimer">
+  {{ audit.disclaimer }}
+</div>
+
+{% if rows %}
+  <div class="kpi-grid" style="margin-top:1rem;">
+    <div class="kpi">
+      <div class="kpi-label">HRV nocturne (dernier / moy. 7j)</div>
+      {% if audit.hrv.eligible %}
+        <div class="kpi-value">{{ audit.hrv.latest_ms }} ms <span class="activity-meta">/ {{ audit.hrv.mean_7d_ms }} ms</span></div>
+        <div class="kpi-sub">Bande SWC : {{ audit.hrv.swc_low_ms }}–{{ audit.hrv.swc_high_ms }} ms · z7j={{ audit.hrv.z_7d }} · {{ audit.hrv.state }}</div>
+      {% else %}
+        <div class="kpi-value">—</div>
+        <div class="kpi-sub">{{ audit.hrv.reason }}</div>
+      {% endif %}
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">FC de repos (médiane + MAD)</div>
+      {% if audit.rhr.eligible %}
+        <div class="kpi-value">{{ audit.rhr.latest_bpm }} bpm <span class="activity-meta">(réf. {{ audit.rhr.baseline_median_bpm }})</span></div>
+        <div class="kpi-sub">Moy. 7j : {{ audit.rhr.mean_7d_bpm }} bpm · z7j={{ audit.rhr.z_7d }} · {{ audit.rhr.state }}</div>
+      {% else %}
+        <div class="kpi-value">—</div>
+        <div class="kpi-sub">{{ audit.rhr.reason }}</div>
+      {% endif %}
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label">Sommeil (dernier / dette 7j)</div>
+      {% if audit.sleep.eligible %}
+        <div class="kpi-value">{{ "%.2f"|format(audit.sleep.latest_h) }} h <span class="activity-meta">(réf. {{ "%.2f"|format(audit.sleep.baseline_median_h) }} h)</span></div>
+        <div class="kpi-sub">Moy. 7j : {{ "%.2f"|format(audit.sleep.mean_7d_h) }} h · Dette 7j : {{ "%.1f"|format(audit.sleep.debt_7d_h) }} h</div>
+      {% else %}
+        <div class="kpi-value">—</div>
+        <div class="kpi-sub">{{ audit.sleep.reason }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if audit.observations %}
+    <section class="card verdict-card">
+      <h3>Synthèse statistique (non médicale)</h3>
+      <ul style="margin:0; padding-left:1.2rem; font-size:0.9rem;">
+        {% for obs in audit.observations %}
+          <li>{{ obs }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <h3>HRV nocturne (ms)</h3>
+    <canvas id="hrv-chart" width="960" height="200" class="chart-canvas"></canvas>
+  </section>
+
+  <section class="card">
+    <h3>FC de repos (bpm)</h3>
+    <canvas id="rhr-chart" width="960" height="190" class="chart-canvas"></canvas>
+  </section>
+
+  <section class="card">
+    <h3>Durée de sommeil (heures)</h3>
+    <canvas id="sleep-chart" width="960" height="190" class="chart-canvas"></canvas>
+  </section>
+
+  <section class="card">
+    <h3>Historique quotidien ({{ rows|length }} jours)</h3>
+    <div class="table-wrap">
+      <table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Sommeil</th>
+            <th>Phases (P / L / R)</th>
+            <th>FC repos (min–max)</th>
+            <th>HRV</th>
+            <th>Pas</th>
+            <th>Body Battery (+ / -)</th>
+            <th>Stress moy.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td><code>{{ r.date }}</code></td>
+              <td>{% if r.sleep_seconds %}{{ (r.sleep_seconds // 3600) }}h{{ "%02d"|format((r.sleep_seconds % 3600) // 60) }}{% else %}—{% endif %}</td>
+              <td class="activity-meta">
+                {% if r.deep_sleep_seconds is not none %}{{ r.deep_sleep_seconds // 60 }}m / {{ (r.light_sleep_seconds or 0) // 60 }}m / {{ (r.rem_sleep_seconds or 0) // 60 }}m{% else %}—{% endif %}
+              </td>
+              <td>{% if r.rhr_bpm %}<strong>{{ r.rhr_bpm }}</strong> ({{ r.hr_min or "—" }}–{{ r.hr_max or "—" }}){% else %}—{% endif %}</td>
+              <td>
+                {% if r.hrv_avg_ms %}
+                  {{ "%.0f"|format(r.hrv_avg_ms) }} ms
+                  {% if r.hrv_status %}<span class="badge {% if r.hrv_status == 'BALANCED' %}badge-good{% elif r.hrv_status == 'UNBALANCED' %}badge-warn{% else %}badge-bad{% endif %}">{{ r.hrv_status }}</span>{% endif %}
+                {% else %}—{% endif %}
+              </td>
+              <td>{{ r.steps if r.steps is not none else "—" }}</td>
+              <td>{% if r.bb_charged is not none %}+{{ r.bb_charged }} / -{{ r.bb_drained or 0 }}{% else %}—{% endif %}</td>
+              <td>{{ r.stress_avg if r.stress_avg is not none else "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="card">
+    <p>Aucune donnée bien-être synchronisée. Lance <code>uv run retraceit sync-wellness --days 30</code>.</p>
+  </section>
+{% endif %}
+
+<script>
+  const series = {{ chart_series | tojson }};
+  const swcLow = {{ audit.hrv.swc_low_ms if audit.hrv.eligible else "null" }};
+  const swcHigh = {{ audit.hrv.swc_high_ms if audit.hrv.eligible else "null" }};
+
+  function drawLineChart(id, pts, color, unit, bandLow = null, bandHigh = null) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const valid = pts.filter((p) => p[1] !== null && Number.isFinite(p[1]));
+    if (valid.length < 2) {
+      ctx.fillStyle = "#a1a1aa";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("Pas assez de données.", 18, 36);
+      return;
+    }
+    const padL = 56, padR = 16, padT = 16, padB = 28;
+    const w = canvas.width - padL - padR;
+    const h = canvas.height - padT - padB;
+    const ys = valid.map((p) => p[1]);
+    if (bandLow !== null) ys.push(bandLow);
+    if (bandHigh !== null) ys.push(bandHigh);
+    const minV = Math.min(...ys);
+    const maxV = Math.max(...ys, minV + 1);
+    const x = (i) => padL + (i / Math.max(1, valid.length - 1)) * w;
+    const y = (v) => padT + h - ((v - minV) / (maxV - minV)) * h;
+
+    if (bandLow !== null && bandHigh !== null) {
+      ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
+      ctx.fillRect(padL, y(bandHigh), w, Math.max(1, y(bandLow) - y(bandHigh)));
+    }
+
+    ctx.strokeStyle = "#27272a";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + h);
+    ctx.lineTo(padL + w, padT + h);
+    ctx.stroke();
+
+    ctx.fillStyle = "#a1a1aa";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.fillText(`${maxV.toFixed(unit === "h" ? 1 : 0)} ${unit}`, 4, padT + 10);
+    ctx.fillText(`${minV.toFixed(unit === "h" ? 1 : 0)} ${unit}`, 4, padT + h);
+    ctx.fillText(valid[0][0], padL, canvas.height - 8);
+    ctx.fillText(valid[valid.length - 1][0], padL + w - 70, canvas.height - 8);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    valid.forEach((p, i) => (i === 0 ? ctx.moveTo(x(i), y(p[1])) : ctx.lineTo(x(i), y(p[1]))));
+    ctx.stroke();
+  }
+
+  drawLineChart("hrv-chart", series.hrv, "#34d399", "ms", swcLow, swcHigh);
+  drawLineChart("rhr-chart", series.rhr, "#fb7185", "bpm");
+  drawLineChart("sleep-chart", series.sleep, "#38bdf8", "h");
+</script>
+{% endblock %}

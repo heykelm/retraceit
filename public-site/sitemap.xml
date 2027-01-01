@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/privacy</loc>
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/methode</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/methode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/methode" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/en/methodology</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/methode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/methode" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/find-garmin-fit-file" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/en/guides/find-garmin-fit-file</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/find-garmin-fit-file" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/wrong-gps-distance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/en/guides/wrong-gps-distance</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/wrong-gps-distance" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/guides/denivele-garmin-strava</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/denivele-garmin-strava" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/garmin-strava-elevation" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/denivele-garmin-strava" />
+  </url>
+  <url>
+    <loc>https://retraceit.smartsolutionz.fr/en/guides/garmin-strava-elevation</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/denivele-garmin-strava" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/garmin-strava-elevation" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/denivele-garmin-strava" />
+  </url>
+</urlset>

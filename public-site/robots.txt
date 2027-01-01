@@ -1,0 +1,35 @@
+# RetraceIt — Crawl rules for public resources only.
+# Private views (/dashboard, /activity, /api/, /auth/) remain protected by
+# authentication and X-Robots-Tag: noindex headers; robots.txt is not access control.
+
+User-agent: *
+Allow: /$
+Allow: /en$
+Allow: /privacy$
+Allow: /guides/
+Allow: /en/guides/
+Allow: /methode$
+Allow: /en/methodology$
+Allow: /og-preview.svg$
+Disallow: /dashboard
+Disallow: /activity
+Disallow: /api/
+Disallow: /auth/
+
+# Explicitly allow OpenAI search indexing on public content only
+# without modifying default training-bot policies.
+User-agent: OAI-SearchBot
+Allow: /$
+Allow: /en$
+Allow: /privacy$
+Allow: /guides/
+Allow: /en/guides/
+Allow: /methode$
+Allow: /en/methodology$
+Allow: /og-preview.svg$
+Disallow: /dashboard
+Disallow: /activity
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://retraceit.smartsolutionz.fr/sitemap.xml

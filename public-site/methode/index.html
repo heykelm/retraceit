@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070709" />
+    <title>Méthode, seuils et benchmark synthétique | RetraceIt</title>
+    <meta name="description" content="Découvrez comment RetraceIt calcule son score d’anomalies GPS, les seuils exacts du moteur, la convention D+ brut vs filtré, les cas synthétiques reproductibles et les limites connues." />
+    <link rel="canonical" href="https://retraceit.smartsolutionz.fr/methode" />
+    <link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/methode" />
+    <link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/methode" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="RetraceIt" />
+    <meta property="og:title" content="Méthode, seuils et benchmark synthétique | RetraceIt" />
+    <meta property="og:description" content="Règles exactes de détection d’anomalies GPS, gestion des séances sans GPS, convention de dénivelé positif (D+) et jeu de benchmark synthétique reproductible." />
+    <meta property="og:url" content="https://retraceit.smartsolutionz.fr/methode" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Méthode, seuils et benchmark synthétique | RetraceIt" />
+    <meta name="twitter:description" content="Définition du score RetraceIt, seuils de détection, gestion des données manquantes et benchmark synthétique v1.0." />
+    <meta name="twitter:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Méthode, seuils et benchmark synthétique RetraceIt",
+        "description": "Documentation technique du moteur d’analyse GPS RetraceIt : définition du score, seuils d’anomalies, gestion du GPS absent, convention D+ brut vs filtré, résultats synthétiques et limites.",
+        "version": "1.0",
+        "inLanguage": "fr",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "mainEntityOfPage": "https://retraceit.smartsolutionz.fr/methode",
+        "author": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        }
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      .doc-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      .doc-section h2 {
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.65rem;
+      }
+      .doc-section h3 {
+        font-size: 0.98rem;
+        margin: 1rem 0 0.45rem;
+        color: var(--text);
+      }
+      .doc-section p,
+      .doc-section li {
+        color: var(--text-soft);
+        font-size: 0.94rem;
+      }
+      .doc-section ul {
+        margin: 0.4rem 0 0;
+        padding-left: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 0.75rem;
+      }
+      .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        min-width: 560px;
+      }
+      .doc-table th,
+      .doc-table td {
+        text-align: left;
+        padding: 0.6rem 0.7rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .doc-table th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .doc-table td code,
+      .doc-section code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84em;
+        background: var(--surface-hover);
+        border: 1px solid var(--border);
+        padding: 0.08rem 0.32rem;
+        border-radius: 5px;
+        color: var(--text);
+      }
+      .formula-box {
+        margin: 0.8rem 0;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-solid);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.83rem;
+        overflow-x: auto;
+        color: var(--text);
+      }
+      .callout-note {
+        margin-top: 0.85rem;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--warn-bd);
+        background: var(--warn-bg);
+        color: var(--text-soft);
+        font-size: 0.89rem;
+      }
+      .callout-note strong {
+        color: var(--warn-fg);
+      }
+      .links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+      .link-tile {
+        display: block;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-solid);
+        color: var(--text);
+        text-decoration: none;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .link-tile:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+      }
+      .link-tile span {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+      }
+      .doc-footer {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .doc-footer a {
+        color: var(--text-soft);
+        text-decoration: none;
+      }
+      .doc-footer a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+    </style>
+    <script>
+      (function () {
+        var t = localStorage.getItem("rt_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span>RetraceIt</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-menu-toggle"
+          id="nav-menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu-panel"
+          aria-haspopup="true"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+          <span class="nav-menu-label">Menu</span>
+        </button>
+
+        <nav class="topbar-right" id="nav-menu-panel" aria-label="Navigation principale">
+          <div class="nav-links-group">
+            <a class="nav-link" href="/">Analyseur .FIT</a>
+            <a class="nav-link active" href="/methode" aria-current="page">Méthode</a>
+            <a class="nav-link" href="/privacy">Confidentialité</a>
+          </div>
+          <div class="nav-controls-group">
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Langue</span>
+              <div class="control-group" role="group" aria-label="Langue">
+                <a class="ctrl-btn active" href="/methode" hreflang="fr" lang="fr" aria-current="page" style="text-decoration:none;display:inline-flex;align-items:center;">FR</a>
+                <a class="ctrl-btn" href="/en/methodology" hreflang="en" lang="en" style="text-decoration:none;display:inline-flex;align-items:center;">EN</a>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Thème</span>
+              <div class="control-group" role="group" aria-label="Thème">
+                <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-label="Changer de thème">
+                  <span aria-hidden="true">☀︎ / ☾</span>
+                  <span class="theme-btn-text" id="theme-toggle-text">Sombre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <div class="hero-badge"><span class="hero-dot"></span><span>Documentation technique · v1.0</span></div>
+      <h1>Méthode, seuils et benchmark synthétique</h1>
+      <p class="lead">
+        Cette page décrit le fonctionnement exact du moteur local RetraceIt : signification du score, règles et seuils d’anomalies, gestion des séances sans GPS, convention de dénivelé positif (D+), résultats synthétiques reproductibles et limites explicites.
+      </p>
+      <div class="doc-meta">
+        <span><strong>Version :</strong> v1.0 — 1<sup>er</sup> janvier 2027</span>
+        <span><strong>Auteur :</strong> Smart Solutionz</span>
+        <span><strong>Jeu de données :</strong> <a href="/methode/benchmark.json" style="color:var(--text);">/methode/benchmark.json</a> (100 % synthétique)</span>
+      </div>
+
+      <section class="card doc-section" id="score">
+        <h2>1. Ce que signifie le score RetraceIt</h2>
+        <p>
+          Le score RetraceIt (de <code>0</code> à <code>100</code>) est un <strong>indicateur de qualité basé sur les anomalies détectées</strong> dans une trace FIT (sauts GPS, pentes irréalistes, dérive barométrique négative, coupures de signal).
+        </p>
+        <p>
+          <strong>Ce qu’il n’est pas :</strong> un score de <code>100/100</code> ne constitue pas une preuve mathématique de la distance physique réelle parcourue. Il signifie uniquement qu’aucune anomalie dépassant les seuils du moteur n’a été détectée dans les points présents.
+        </p>
+        <div class="formula-box">
+          pour chaque anomalie a :<br />
+          &nbsp;&nbsp;span = max(1, a.end - a.start + 1)<br />
+          &nbsp;&nbsp;weight = min(1, span / max(20, recordCount × 0.02))<br />
+          &nbsp;&nbsp;penalty += 4 + a.severity × 12 × (0.5 + weight)<br />
+          score = max(0, min(100, round(100 - penalty)))
+        </div>
+        <p>
+          Seuils d’affichage du badge : <code>≥ 85</code> (bon), <code>60 à 84</code> (à vérifier), <code>&lt; 60</code> (dégradé).
+        </p>
+      </section>
+
+      <section class="card doc-section" id="rules">
+        <h2>2. Règles et seuils exacts du moteur</h2>
+        <p>
+          Toutes les valeurs ci-dessous proviennent directement du code exécuté dans le navigateur (<code>public-site/analyzer.js</code>, fonction <code>detectAnomalies</code>).
+        </p>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Type d’anomalie</th>
+                <th>Condition de déclenchement</th>
+                <th>Regroupement</th>
+                <th>Sévérité (0 à 1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gps_jump</code></td>
+                <td>Vitesse Haversine entre deux points &gt; <code>12.0 m/s</code> (course / défaut) ou <code>28.0 m/s</code> (sport contenant <code>cycling</code>).</td>
+                <td>Indices séparés de ≤ <code>2</code></td>
+                <td><code>min(1, peak / (maxSpeed × 2))</code></td>
+              </tr>
+              <tr>
+                <td><code>altitude_slope</code></td>
+                <td>Distance horizontale ≥ <code>3.0 m</code> et pente absolue <code>(|Δalt| / dist) × 100</code> &gt; <code>45.0 %</code>.</td>
+                <td>Indices séparés de ≤ <code>3</code></td>
+                <td><code>min(1, peak / 100)</code></td>
+              </tr>
+              <tr>
+                <td><code>altitude_drift</code></td>
+                <td>Altitude enregistrée &lt; <code>-5.0 m</code> (dérive barométrique négative).</td>
+                <td>Indices séparés de ≤ <code>3</code></td>
+                <td><code>min(1, |minAlt| / 50)</code></td>
+              </tr>
+              <tr>
+                <td><code>signal_gap</code></td>
+                <td>Écart temporel entre deux enregistrements consécutifs &gt; <code>15.0 s</code>.</td>
+                <td>Non regroupé</td>
+                <td><code>min(1, dt / 60)</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Principe de correction locale</h3>
+        <ul>
+          <li><strong>Sauts GPS :</strong> interpolation linéaire de la latitude et de la longitude entre les points valides entourant la zone marquée <code>gps_jump</code>, puis recalcul de la distance cumulée et de la vitesse instantanée.</li>
+          <li><strong>Altitude (sans Open-Elevation) :</strong> lissage par moyenne mobile (<code>halfWindow = 4</code>) appliqué uniquement si une anomalie <code>altitude_slope</code> ou <code>altitude_drift</code> est détectée.</li>
+          <li><strong>Altitude (avec Open-Elevation, opt-in) :</strong> corrélation de Pearson entre l’altitude d’origine et les altitudes DEM, puis lissage par moyenne mobile (<code>halfWindow = 5</code>) sur les altitudes DEM.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="missing-gps">
+        <h2>3. Gestion des séances sans GPS ou à GPS insuffisant</h2>
+        <p>
+          Lorsque le fichier contient moins de <strong>2 points GPS valides</strong> (<code>gpsCount &lt; 2</code>, latitude et longitude finies), le drapeau <code>gpsInsufficient</code> passe à <code>true</code>.
+        </p>
+        <ul>
+          <li><strong>Aucune note inventée :</strong> le score est <code>null</code> et affiché <code>N/A</code> (jamais <code>100/100</code>).</li>
+          <li><strong>Distance conservée :</strong> la distance enregistrée par la montre (par exemple <code>300.0 m</code> sur tapis) reste intacte.</li>
+          <li><strong>Fonctions GPS désactivées :</strong> l’export GPX et le recalage altimétrique Open-Elevation sont masqués et désactivés.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="elevation-convention">
+        <h2>4. Convention de dénivelé positif (D+) : brut vs filtré</h2>
+        <p>
+          Dans la chaîne RetraceIt (<code>src/retraceit/bench/sources.py</code> et <code>src/retraceit/analysis/altitude.py</code>) comme dans le navigateur (<code>elevationChange</code>), le dénivelé positif peut être mesuré selon deux conventions explicitement séparées afin de ne jamais mélanger des totaux incompatibles :
+        </p>
+        <ul>
+          <li><strong>D+ filtré par hystérésis (<code>min_step_m = 3.0 m</code>) — référence canonique :</strong> une variation n’est ajoutée au cumul que lorsque l’écart par rapport à l’altitude de référence atteint ou dépasse <code>3.0 m</code>. Cette hystérésis élimine le bruit barométrique ou GPS de ±1 m et assure la cohérence entre le CLI, la synthèse, le lecteur/écrivain FIT et l’application web.</li>
+          <li><strong>D+ brut cumulatif (<code>min_step_m = 0.0 m</code>) — indicateur séparé :</strong> somme directe de toutes les différences positives consécutives entre deux points, sans filtrage de bruit.</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Cas de test synthétique</th>
+                <th>D+ brut (<code>min_step_m = 0.0 m</code>)</th>
+                <th>D+ filtré (hystérésis <code>3.0 m</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bruit d’oscillation ±1 m</td>
+                <td><code>5.0 m</code></td>
+                <td><code>0.0 m</code></td>
+              </tr>
+              <tr>
+                <td>Montée régulière (+2 m par pas, de 100 m à 112 m)</td>
+                <td><code>12.0 m</code></td>
+                <td><code>12.0 m</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card doc-section" id="benchmark">
+        <h2>5. Benchmark synthétique reproductible</h2>
+        <p>
+          Tous les résultats ci-dessous sont générés à partir de <strong>données 100 % synthétiques</strong> (aucune trace GPS réelle). Les données structurées versionnées sont accessibles dans <a href="/methode/benchmark.json" style="color:var(--text);">/methode/benchmark.json</a>.
+        </p>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Fichier / Scénario</th>
+                <th>Avant analyse / correction</th>
+                <th>Après correction locale</th>
+                <th>Points vérifiés</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>piste.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Trace saine (5 tours)</span></td>
+                <td>5 × <code>404.0 m</code> = <code>2 020.0 m</code><br />D+ <code>20.0 m</code> · Score <code>100/100</code> · <code>0</code> anomalie</td>
+                <td>Inchangé (<code>100/100</code>, <code>0</code> anomalie)</td>
+                <td><code>avgSpeed 4.04 m/s</code>. Original recommandé.</td>
+              </tr>
+              <tr>
+                <td><code>piste-sauts.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">2 sauts GPS synthétiques</span></td>
+                <td>Distance <code>2 020.0 m</code><br />D+ <code>20.0 m</code></td>
+                <td>Session / dernier record : <code>1 997.16 m</code><br />5 tours × <code>399.43 m</code> (somme <code>1 997.15 m</code>)</td>
+                <td>Écart session ↔ dernier record : <code>0.00 m</code>. Arrondi FIT tours : <code>0.01 m</code>. <code>avgSpeed 3.994 m/s</code>.</td>
+              </tr>
+              <tr>
+                <td><code>tapis.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Séance sans GPS</span></td>
+                <td>Distance <code>300.0 m</code><br /><code>gpsInsufficient: true</code></td>
+                <td>Score <code>N/A</code> (aucune note GPS inventée)</td>
+                <td>Distance préservée. Export GPX et recalage DEM désactivés.</td>
+              </tr>
+              <tr>
+                <td><code>demo-seaside-run.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Démo navigateur (180 pts, sans DEM)</span></td>
+                <td>Score <code>28/100</code><br />D+ <code>87.36 m</code> · <code>7</code> anomalies</td>
+                <td>Score <code>84/100</code><br />D+ <code>42.42 m</code> · <code>2</code> anomalies</td>
+                <td>Même moteur réel que l’import. <code>demUsed: false</code>, <code>baroDemCorr: null</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card doc-section" id="limits">
+        <h2>6. Limites, refus explicites et contre-exemples</h2>
+        <ul>
+          <li><strong>Fichiers FIT refusés à la réécriture :</strong> pour éviter toute perte silencieuse de données, l’export FIT est bloqué si le fichier est tronqué ou échoue au contrôle d’intégrité, contient des <code>developerFields</code> / <code>developerDataIdMesgs</code> / <code>fieldDescriptionMesgs</code>, est multisport (plus d’une session ou <code>num_sessions &gt; 1</code>), ou comporte un type de message non pris en charge.</li>
+          <li><strong>Recalage altimétrique Open-Elevation (opt-in) :</strong> désactivé par défaut et sur la démo ou les séances sans GPS. Lorsqu’il est déclenché volontairement par l’utilisateur, le navigateur envoie au maximum <code>150</code> positions échantillonnées (arrondies à 5 décimales, par lots de <code>100</code>) à <code>api.open-elevation.com</code>.</li>
+          <li><strong>Cartographie externe :</strong> l’affichage de la carte charge des tuiles OpenStreetMap depuis <code>tile.openstreetmap.org</code>. L’analyse FIT elle-même reste 100 % locale dans le navigateur.</li>
+          <li><strong>Aucune garantie médicale ni de citation IA :</strong> RetraceIt est un outil technique de contrôle de fichiers sportifs. Il ne formule aucune recommandation médicale et ne garantit aucune citation dans les moteurs de recherche ou assistants IA.</li>
+        </ul>
+        <div class="callout-note">
+          <strong>Accès aux moteurs de recherche :</strong> <code>robots.txt</code> autorise explicitement l’exploration des pages publiques (<code>/</code>, <code>/en</code>, <code>/methode</code>, <code>/en/methodology</code>, <code>/guides/</code>, <code>/en/guides/</code>, <code>/privacy</code>) ainsi que <code>OAI-SearchBot</code> sur ces mêmes ressources publiques, sans modifier les politiques d’entraînement par défaut. Les routes privées (<code>/dashboard</code>, <code>/activity</code>, <code>/api/</code>, <code>/auth/</code>) restent protégées par session et <code>X-Robots-Tag: noindex</code>.
+        </div>
+      </section>
+
+      <section class="card doc-section" id="history">
+        <h2>7. Historique des versions</h2>
+        <ul>
+          <li><strong>v1.0 (1<sup>er</sup> janvier 2027) :</strong> première documentation publique des règles et seuils de <code>analyzer.js</code>, de la gestion des séances sans GPS, de la convention D+ brut vs filtré (<code>3.0 m</code>) et du benchmark synthétique versionné.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="links">
+        <h2>Liens utiles</h2>
+        <div class="links-grid">
+          <a class="link-tile" href="/">
+            <strong>Analyseur FIT gratuit</strong>
+            <span>Importer un fichier .FIT ou tester la démo synthétique.</span>
+          </a>
+          <a class="link-tile" href="/methode/benchmark.json">
+            <strong>benchmark.json</strong>
+            <span>Télécharger les données synthétiques et seuils au format JSON.</span>
+          </a>
+          <a class="link-tile" href="/guides/distance-gps-incorrecte">
+            <strong>Guide : distance GPS incorrecte</strong>
+            <span>Comprendre les sauts GPS et écarts de distance sur piste.</span>
+          </a>
+          <a class="link-tile" href="/guides/denivele-garmin-strava">
+            <strong>Guide : dénivelé Garmin vs Strava</strong>
+            <span>Baromètre, modèle de terrain et seuil de cumul D+.</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>RetraceIt · Édité par <a href="https://www.smartsolutionz.fr/">Smart Solutionz</a></span>
+        <span style="display:flex;flex-wrap:wrap;gap:1rem;">
+          <a href="/">Analyseur</a>
+          <a href="/en/methodology" hreflang="en" lang="en">English version</a>
+          <a href="/privacy">Confidentialité</a>
+          <a href="/methode/benchmark.json">benchmark.json</a>
+        </span>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var themeToggle = document.getElementById("theme-toggle");
+        var themeText = document.getElementById("theme-toggle-text");
+        function updateThemeLabel() {
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          if (themeText) themeText.textContent = isLight ? "Clair" : "Sombre";
+        }
+        if (themeToggle) {
+          themeToggle.addEventListener("click", function () {
+            var cur = document.documentElement.getAttribute("data-theme") || "dark";
+            var next = cur === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("rt_theme", next);
+            updateThemeLabel();
+          });
+        }
+        updateThemeLabel();
+
+        var menuToggle = document.getElementById("nav-menu-toggle");
+        var menuPanel = document.getElementById("nav-menu-panel");
+        if (menuToggle && menuPanel) {
+          menuToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+            menuToggle.setAttribute("aria-expanded", String(!isOpen));
+            menuPanel.classList.toggle("is-open", !isOpen);
+            menuToggle.setAttribute("aria-label", !isOpen ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation");
+          });
+          document.addEventListener("click", function (e) {
+            if (menuToggle.getAttribute("aria-expanded") === "true" && !menuPanel.contains(e.target) && !menuToggle.contains(e.target)) {
+              menuToggle.setAttribute("aria-expanded", "false");
+              menuPanel.classList.remove("is-open");
+              menuToggle.setAttribute("aria-label", "Ouvrir le menu de navigation");
+            }
+          });
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+              menuToggle.setAttribute("aria-expanded", "false");
+              menuPanel.classList.remove("is-open");
+              menuToggle.focus();
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

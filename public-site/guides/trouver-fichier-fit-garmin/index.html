@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#070709" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Où trouver le fichier FIT d’une sortie Garmin ? | RetraceIt</title>
+    <meta name="description" content="Guide pratique pour récupérer le fichier .FIT original d’une activité Garmin via Garmin Connect web (archive ZIP à extraire) ou câble USB, puis l’analyser dans RetraceIt." />
+    <link rel="canonical" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/find-garmin-fit-file" />
+    <link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="RetraceIt" />
+    <meta property="og:title" content="Où trouver le fichier FIT d’une sortie Garmin ? | RetraceIt" />
+    <meta property="og:description" content="Guide pratique pour récupérer le fichier .FIT original d’une activité Garmin via Garmin Connect web (archive ZIP à extraire) ou câble USB, puis l’analyser dans RetraceIt." />
+    <meta property="og:url" content="https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Où trouver le fichier FIT d’une sortie Garmin ? | RetraceIt" />
+    <meta name="twitter:description" content="Guide pratique pour récupérer le fichier .FIT original d’une activité Garmin via Garmin Connect web (archive ZIP à extraire) ou câble USB." />
+    <meta name="twitter:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta name="twitter:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Où trouver le fichier FIT d’une sortie Garmin ?",
+        "description": "Guide pratique pour récupérer le fichier .FIT original d’une activité Garmin via Garmin Connect web (archive ZIP à extraire) ou câble USB, puis l’analyser dans RetraceIt.",
+        "inLanguage": "fr",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "author": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://retraceit.smartsolutionz.fr/guides/trouver-fichier-fit-garmin"
+        },
+        "image": "https://retraceit.smartsolutionz.fr/og-preview.svg"
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <script>
+      (function () {
+        const t = localStorage.getItem("rt_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <style>
+      .guide-container { max-width: 820px; }
+      .breadcrumb { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+      .breadcrumb a { color: var(--muted); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--text); text-decoration: underline; }
+      .article-meta { font-size: 0.84rem; color: var(--muted); margin: 0 0 1.25rem; }
+      .guide-article h2 { margin: 1.6rem 0 0.6rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border); font-size: 1.15rem; font-weight: 650; }
+      .guide-article h3 { margin: 1.15rem 0 0.45rem; font-size: 0.98rem; font-weight: 620; }
+      .guide-article p, .guide-article li { color: var(--text-soft); font-size: 0.95rem; line-height: 1.65; }
+      .guide-article ul, .guide-article ol { padding-left: 1.3rem; }
+      .guide-article li { margin-bottom: 0.35rem; }
+      .guide-article a { color: #38bdf8; text-decoration: none; }
+      .guide-article a:hover { text-decoration: underline; }
+      .callout { border: 1px solid var(--warn-bd); background: var(--warn-bg); border-radius: 12px; padding: 0.95rem 1.15rem; margin: 1.1rem 0; font-size: 0.92rem; color: var(--text); }
+      .callout-good { border-color: var(--good-bd); background: var(--good-bg); }
+      .guide-article .cta-row a.btn-primary { color: var(--primary-fg); text-decoration: none; }
+      .guide-article .cta-row a.btn-secondary { color: var(--text); text-decoration: none; }
+      .sources-box { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--muted); }
+      .sources-box li { font-size: 0.88rem; }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span>RetraceIt</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-menu-toggle"
+          id="nav-menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu-panel"
+          aria-haspopup="true"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+          <span class="nav-menu-label">Menu</span>
+        </button>
+
+        <nav class="topbar-right" id="nav-menu-panel" aria-label="Navigation principale">
+          <div class="nav-links-group">
+            <a class="nav-link" href="/">Analyseur .FIT</a>
+            <a class="nav-link" href="/privacy">Confidentialité</a>
+          </div>
+          <div class="nav-controls-group">
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Langue</span>
+              <div class="control-group" role="group" aria-label="Langue">
+                <a class="ctrl-btn active" href="/guides/trouver-fichier-fit-garmin" hreflang="fr" lang="fr" aria-current="page" style="text-decoration:none;display:inline-flex;align-items:center;">FR</a>
+                <a class="ctrl-btn" href="/en/guides/find-garmin-fit-file" hreflang="en" lang="en" style="text-decoration:none;display:inline-flex;align-items:center;">EN</a>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Thème</span>
+              <div class="control-group" role="group" aria-label="Thème">
+                <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-label="Changer de thème">
+                  <span aria-hidden="true">☀︎ / ☾</span>
+                  <span class="theme-btn-text" id="theme-toggle-text">Sombre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container guide-container" tabindex="-1">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <a href="/">RetraceIt</a>
+        <span aria-hidden="true">›</span>
+        <span>Guides</span>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Trouver son fichier FIT Garmin</span>
+      </nav>
+
+      <article class="card guide-article">
+        <span class="hero-badge"><span class="hero-dot"></span>Guide pratique · Import manuel</span>
+        <h1 style="font-size:clamp(1.65rem,3.4vw,2.2rem);margin-bottom:.4rem;">Où trouver le fichier FIT d’une sortie Garmin&nbsp;?</h1>
+        <p class="article-meta">
+          Par <strong>Smart Solutionz</strong> · Vérifié le <time datetime="2027-01-01">1er janvier 2027</time> · Analyse locale sans compte
+        </p>
+
+        <p>
+          Pour vérifier une distance ou un dénivelé dans RetraceIt, vous avez besoin du fichier <strong><code>.FIT</code></strong> brut enregistré par votre montre. Contrairement à un simple résumé, le format FIT conserve les positions GPS horodatées, l’altitude, les tours et les événements de séance.
+        </p>
+
+        <div class="callout">
+          <strong>Important — format accepté :</strong> RetraceIt lit uniquement les fichiers <code>.FIT</code> décompressés. Les archives <code>.ZIP</code> et les fichiers <code>.GPX</code> ne sont <strong>pas</strong> acceptés en entrée directe. Si Garmin vous fournit une archive <code>.ZIP</code>, vous devez d’abord l’extraire pour obtenir le fichier <code>.FIT</code> qu’elle contient.
+        </div>
+
+        <h2>Méthode 1 — Garmin Connect sur ordinateur (recommandée)</h2>
+        <p>L’interface web de Garmin Connect permet d’exporter n’importe quelle sortie passée au format original :</p>
+        <ol>
+          <li>Connectez-vous à <a href="https://connect.garmin.com/" rel="noopener noreferrer">Garmin Connect (web)</a> depuis un navigateur.</li>
+          <li>Ouvrez la séance à vérifier depuis le menu <em>Activités</em>.</li>
+          <li>En haut à droite de la fiche, cliquez sur l’icône <strong>engrenage</strong> (paramètres de l’activité).</li>
+          <li>Sélectionnez <strong>« Exporter l’original »</strong> (<em>Export Original</em>).</li>
+          <li>Votre navigateur télécharge une archive <strong><code>.zip</code></strong>.</li>
+          <li><strong>Extrayez (décompressez) l’archive</strong> : double-cliquez dessus sur macOS ou utilisez « Extraire tout… » sur Windows pour récupérer le fichier <strong><code>.fit</code></strong>.</li>
+          <li>Déposez uniquement ce fichier <code>.fit</code> dans l’<a href="/">analyseur RetraceIt</a>.</li>
+        </ol>
+
+        <h2>Méthode 2 — Depuis un téléphone (limites de l’app)</h2>
+        <p>
+          L’application mobile Garmin Connect ne propose pas de bouton direct d’export du fichier original <code>.FIT</code>. Si vous n’avez qu’un smartphone sous la main :
+        </p>
+        <ul>
+          <li>Ouvrez <code>connect.garmin.com</code> dans le navigateur mobile (mode « Version ordinateur » si besoin) pour retrouver l’icône engrenage et « Exporter l’original ».</li>
+          <li>Une fois le <code>.zip</code> téléchargé, ouvrez l’app <em>Fichiers</em> (iOS) ou le gestionnaire de fichiers (Android) pour le décompresser avant de sélectionner le fichier <code>.fit</code> dans RetraceIt.</li>
+          <li>À noter : selon la taille de l’écran, le parcours de vérification sur carte reste plus confortable sur tablette ou ordinateur.</li>
+        </ul>
+
+        <h2>Méthode 3 — Câble USB directement sur la montre</h2>
+        <p>Si la sortie n’est pas encore synchronisée avec Garmin Connect, vous pouvez copier le fichier depuis la mémoire de la montre :</p>
+        <ol>
+          <li>Branchez votre montre Garmin à l’ordinateur avec son câble USB.</li>
+          <li>Ouvrez le volume monté (ou l’explorateur de fichiers / un utilitaire MTP sur macOS pour les modèles récents).</li>
+          <li>Accédez au dossier <code>GARMIN/Activity/</code> (la casse peut varier selon les modèles : <code>GARMIN/ACTIVITY/</code>).</li>
+          <li>Identifiez le fichier <code>.FIT</code> correspondant à la date de votre séance et copiez-le sur votre ordinateur (sans supprimer ni modifier l’original sur la montre).</li>
+        </ol>
+
+        <h2>Que faire une fois le fichier FIT récupéré&nbsp;?</h2>
+        <p>
+          Le fichier déposé dans RetraceIt est lu localement dans votre navigateur et votre fichier original reste intact. Vous pouvez repérer visuellement les passages suspects sur la carte avant de décider de conserver votre original ou de télécharger une copie corrigée.
+        </p>
+        <div class="cta-row" style="margin:1rem 0;">
+          <a class="btn-primary" href="/">Ouvrir l’analyseur .FIT →</a>
+          <a class="btn-secondary" href="/guides/distance-gps-incorrecte">Pourquoi ma distance GPS est-elle incorrecte ?</a>
+        </div>
+
+        <div class="callout callout-good">
+          <strong>Autres marques de montres :</strong> RetraceIt accepte les fichiers <code>.FIT</code> conformes au standard FIT, mais les écrans d’export présentés dans ce guide ont été vérifiés uniquement pour la documentation Garmin Connect. Ne présumez pas de la disponibilité d’un export FIT direct depuis chaque application mobile tierce.
+        </div>
+
+        <h2>Limites et périmètre</h2>
+        <ul>
+          <li>Les libellés exacts et emplacements de menus de Garmin Connect peuvent évoluer lors des mises à jour de Garmin.</li>
+          <li>Certains appareils récents utilisent le protocole MTP en USB (sous macOS, un utilitaire compatible MTP peut être nécessaire pour parcourir <code>GARMIN/Activity/</code>).</li>
+          <li>RetraceIt n’importe pas les fichiers <code>.ZIP</code> ni les fichiers <code>.GPX</code> directement en entrée.</li>
+        </ul>
+
+        <div class="sources-box">
+          <h3>Sources et vérifications</h3>
+          <ul>
+            <li><a href="https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6KJPGfSw5y38" rel="noopener noreferrer">Garmin Support — Exporting Data from Garmin Connect</a> (consulté pour la procédure « Export Original » en archive ZIP).</li>
+            <li><a href="https://developer.garmin.com/fit/overview/" rel="noopener noreferrer">Garmin Developer — FIT SDK Overview</a> (spécification du format <code>.FIT</code>).</li>
+            <li>Dernière vérification éditoriale : <time datetime="2027-01-01">1er janvier 2027</time> par Smart Solutionz.</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Smart Solutionz · <a href="/">Analyseur .FIT</a> · <a href="/guides/distance-gps-incorrecte">Distance GPS</a> · <a href="/guides/denivele-garmin-strava">Dénivelé D+</a> · <a href="/methode">Méthode</a> · <a href="/privacy">Confidentialité</a>
+    </footer>
+
+    <script>
+      (function () {
+        const themeBtn = document.getElementById("theme-toggle");
+        const themeText = document.getElementById("theme-toggle-text");
+        function syncTheme() {
+          const t = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+          if (themeText) themeText.textContent = t === "light" ? "Clair" : "Sombre";
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", t === "light" ? "#fafafa" : "#070709");
+        }
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("rt_theme", next);
+            syncTheme();
+          });
+        }
+        syncTheme();
+
+        const toggle = document.getElementById("nav-menu-toggle");
+        const panel = document.getElementById("nav-menu-panel");
+        if (toggle && panel) {
+          const setOpen = (open, restore) => {
+            toggle.setAttribute("aria-expanded", String(open));
+            panel.classList.toggle("is-open", open);
+            toggle.setAttribute("aria-label", open ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation");
+            if (!open && restore) toggle.focus();
+          };
+          toggle.addEventListener("click", (e) => { e.stopPropagation(); setOpen(toggle.getAttribute("aria-expanded") !== "true"); });
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { e.preventDefault(); setOpen(false, true); } });
+          document.addEventListener("click", (e) => { if (toggle.getAttribute("aria-expanded") === "true" && !panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false); });
+          window.addEventListener("resize", () => { if (window.innerWidth > 640 && toggle.getAttribute("aria-expanded") === "true") setOpen(false); });
+        }
+      })();
+    </script>
+  </body>
+</html>

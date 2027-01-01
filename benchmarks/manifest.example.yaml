@@ -1,0 +1,76 @@
+# Exemple de manifest de benchmark (voir benchmarks/README.md).
+# Copiez ce fichier en benchmarks/manifest.yaml et adaptez-le.
+# Les FIT bruts vont dans benchmarks/data/<id>/raw.fit (dossier ignoré par git).
+
+activities:
+  # Piste d'athlétisme : distance de référence = nombre de tours x 400 m
+  - id: piste-01
+    sport: running
+    category: track
+    reference:
+      track_laps: 10
+    annotated_jumps: []
+    strava:
+      distance_m: 4012      # saisie manuelle si pas d'export
+    garmin:
+      distance_m: 4005
+    notes: "10 tours de piste de 400 m"
+
+  # Course sur route au parcours certifié
+  - id: course-certifiee-01
+    sport: running
+    category: race
+    reference:
+      distance_m: 10000
+      ascent_m: 45
+    annotated_jumps: []
+    strava: strava.gpx      # export corrigé : benchmarks/data/course-certifiee-01/strava.gpx
+    garmin:
+      file: garmin.fit
+    notes: "10 km certifié"
+
+  # Montée connue : dénivelé positif officiel
+  - id: col-01
+    sport: cycling
+    category: climb
+    reference:
+      ascent_m: 1200
+      distance_m: 21000
+    annotated_jumps: []
+    garmin:
+      ascent_m: 1180        # D+ corrigé Garmin parfois visible seulement dans l'interface
+    notes: "col au D+ officiel connu"
+
+  # Centre-ville (immeubles, canyons urbains)
+  - id: ville-01
+    sport: running
+    category: city
+    reference:
+      distance_m: 8200
+    annotated_jumps:
+      - ["2026-03-01T08:12:10Z", "2026-03-01T08:12:25Z"]
+      - ["2026-03-01T08:31:00Z", "2026-03-01T08:31:04Z"]
+    strava: strava.fit
+    garmin: garmin.fit
+    showcase: true
+    notes: "sauts GPS repérés à la main sur la carte"
+
+  # Trail en montagne
+  - id: trail-01
+    sport: running
+    category: trail
+    reference:
+      distance_m: 15400
+      ascent_m: 980
+    annotated_jumps: []
+    notes: ""
+
+  # Forêt (couvert végétal)
+  - id: foret-01
+    sport: running
+    category: forest
+    reference:
+      distance_m: 9000
+    annotated_jumps:
+      - ["2026-03-08T09:05:00Z", "2026-03-08T09:05:30Z"]
+    notes: ""

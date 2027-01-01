@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070709" />
+    <title>Methodology, thresholds and synthetic benchmark | RetraceIt</title>
+    <meta name="description" content="Learn how RetraceIt computes its GPS anomaly score, the exact thresholds in the live engine, raw vs filtered elevation gain (D+), reproducible synthetic benchmarks and explicit limits." />
+    <link rel="canonical" href="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/methode" />
+    <link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/methode" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="RetraceIt" />
+    <meta property="og:title" content="Methodology, thresholds and synthetic benchmark | RetraceIt" />
+    <meta property="og:description" content="Exact GPS anomaly detection rules, missing-GPS handling, raw vs filtered elevation gain convention and reproducible synthetic benchmark results." />
+    <meta property="og:url" content="https://retraceit.smartsolutionz.fr/en/methodology" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Methodology, thresholds and synthetic benchmark | RetraceIt" />
+    <meta name="twitter:description" content="RetraceIt score definition, detection thresholds, missing-GPS handling and v1.0 synthetic benchmark." />
+    <meta name="twitter:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "RetraceIt methodology, thresholds and synthetic benchmark",
+        "description": "Technical documentation of the RetraceIt GPS analysis engine: score definition, anomaly thresholds, missing-GPS handling, raw vs filtered elevation gain convention, synthetic benchmark results and limits.",
+        "version": "1.0",
+        "inLanguage": "en",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "mainEntityOfPage": "https://retraceit.smartsolutionz.fr/en/methodology",
+        "author": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/en/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/en/"
+        }
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      .doc-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      .doc-section h2 {
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 0.65rem;
+      }
+      .doc-section h3 {
+        font-size: 0.98rem;
+        margin: 1rem 0 0.45rem;
+        color: var(--text);
+      }
+      .doc-section p,
+      .doc-section li {
+        color: var(--text-soft);
+        font-size: 0.94rem;
+      }
+      .doc-section ul {
+        margin: 0.4rem 0 0;
+        padding-left: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 0.75rem;
+      }
+      .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        min-width: 560px;
+      }
+      .doc-table th,
+      .doc-table td {
+        text-align: left;
+        padding: 0.6rem 0.7rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .doc-table th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .doc-table td code,
+      .doc-section code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84em;
+        background: var(--surface-hover);
+        border: 1px solid var(--border);
+        padding: 0.08rem 0.32rem;
+        border-radius: 5px;
+        color: var(--text);
+      }
+      .formula-box {
+        margin: 0.8rem 0;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-solid);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.83rem;
+        overflow-x: auto;
+        color: var(--text);
+      }
+      .callout-note {
+        margin-top: 0.85rem;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--warn-bd);
+        background: var(--warn-bg);
+        color: var(--text-soft);
+        font-size: 0.89rem;
+      }
+      .callout-note strong {
+        color: var(--warn-fg);
+      }
+      .links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+      .link-tile {
+        display: block;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-solid);
+        color: var(--text);
+        text-decoration: none;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .link-tile:hover {
+        border-color: var(--border-strong);
+        background: var(--surface-hover);
+      }
+      .link-tile span {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+      }
+      .doc-footer {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .doc-footer a {
+        color: var(--text-soft);
+        text-decoration: none;
+      }
+      .doc-footer a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+    </style>
+    <script>
+      (function () {
+        var t = localStorage.getItem("rt_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/en">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span>RetraceIt</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-menu-toggle"
+          id="nav-menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu-panel"
+          aria-haspopup="true"
+          aria-label="Open navigation menu"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+          <span class="nav-menu-label">Menu</span>
+        </button>
+
+        <nav class="topbar-right" id="nav-menu-panel" aria-label="Main navigation">
+          <div class="nav-links-group">
+            <a class="nav-link" href="/en">.FIT Checker</a>
+            <a class="nav-link active" href="/en/methodology" aria-current="page">Methodology</a>
+            <a class="nav-link" href="/privacy">Privacy</a>
+          </div>
+          <div class="nav-controls-group">
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Language</span>
+              <div class="control-group" role="group" aria-label="Language">
+                <a class="ctrl-btn" href="/methode" hreflang="fr" lang="fr" style="text-decoration:none;display:inline-flex;align-items:center;">FR</a>
+                <a class="ctrl-btn active" href="/en/methodology" hreflang="en" lang="en" aria-current="page" style="text-decoration:none;display:inline-flex;align-items:center;">EN</a>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Theme</span>
+              <div class="control-group" role="group" aria-label="Theme">
+                <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-label="Switch theme">
+                  <span aria-hidden="true">☀︎ / ☾</span>
+                  <span class="theme-btn-text" id="theme-toggle-text">Dark</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <div class="hero-badge"><span class="hero-dot"></span><span>Technical documentation · v1.0</span></div>
+      <h1>Methodology, thresholds and synthetic benchmark</h1>
+      <p class="lead">
+        This page documents how the local RetraceIt engine works: what the score means, exact anomaly detection thresholds, missing-GPS handling, raw vs filtered elevation gain (D+), reproducible synthetic benchmark results and explicit limitations.
+      </p>
+      <div class="doc-meta">
+        <span><strong>Version:</strong> v1.0 — January 1, 2027</span>
+        <span><strong>Author:</strong> Smart Solutionz</span>
+        <span><strong>Dataset:</strong> <a href="/methode/benchmark.json" style="color:var(--text);">/methode/benchmark.json</a> (100% synthetic)</span>
+      </div>
+
+      <section class="card doc-section" id="score">
+        <h2>1. What the RetraceIt score means</h2>
+        <p>
+          The RetraceIt score (<code>0</code> to <code>100</code>) is an <strong>anomaly-based quality indicator</strong> computed from detected track issues (GPS jumps, unrealistic slopes, negative barometric drift, and signal gaps).
+        </p>
+        <p>
+          <strong>What it is not:</strong> a <code>100/100</code> score is not a proof of true physical distance. It simply means no anomaly exceeding the engine’s thresholds was found in the recorded points.
+        </p>
+        <div class="formula-box">
+          for each anomaly a:<br />
+          &nbsp;&nbsp;span = max(1, a.end - a.start + 1)<br />
+          &nbsp;&nbsp;weight = min(1, span / max(20, recordCount × 0.02))<br />
+          &nbsp;&nbsp;penalty += 4 + a.severity × 12 × (0.5 + weight)<br />
+          score = max(0, min(100, round(100 - penalty)))
+        </div>
+        <p>
+          Badge thresholds: <code>≥ 85</code> (good), <code>60–84</code> (review), <code>&lt; 60</code> (degraded).
+        </p>
+      </section>
+
+      <section class="card doc-section" id="rules">
+        <h2>2. Exact anomaly rules and thresholds</h2>
+        <p>
+          Every value below is read directly from the browser engine source (<code>public-site/analyzer.js</code>, <code>detectAnomalies</code>).
+        </p>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Anomaly kind</th>
+                <th>Trigger condition</th>
+                <th>Grouping</th>
+                <th>Severity (0 to 1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gps_jump</code></td>
+                <td>Haversine step speed &gt; <code>12.0 m/s</code> (running / default) or <code>28.0 m/s</code> (sport includes <code>cycling</code>).</td>
+                <td>Indices separated by ≤ <code>2</code></td>
+                <td><code>min(1, peak / (maxSpeed × 2))</code></td>
+              </tr>
+              <tr>
+                <td><code>altitude_slope</code></td>
+                <td>Horizontal step ≥ <code>3.0 m</code> and absolute grade <code>(|Δalt| / dist) × 100</code> &gt; <code>45.0%</code>.</td>
+                <td>Indices separated by ≤ <code>3</code></td>
+                <td><code>min(1, peak / 100)</code></td>
+              </tr>
+              <tr>
+                <td><code>altitude_drift</code></td>
+                <td>Recorded altitude &lt; <code>-5.0 m</code> (negative barometric drift).</td>
+                <td>Indices separated by ≤ <code>3</code></td>
+                <td><code>min(1, |minAlt| / 50)</code></td>
+              </tr>
+              <tr>
+                <td><code>signal_gap</code></td>
+                <td>Time delta between consecutive records &gt; <code>15.0 s</code>.</td>
+                <td>Not grouped</td>
+                <td><code>min(1, dt / 60)</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Local repair behavior</h3>
+        <ul>
+          <li><strong>GPS jumps:</strong> linear interpolation of latitude and longitude between surrounding valid points, followed by Haversine recalculation of cumulative distance and instantaneous speed.</li>
+          <li><strong>Altitude (local only):</strong> moving-average smoothing (<code>halfWindow = 4</code>) applied only when an <code>altitude_slope</code> or <code>altitude_drift</code> anomaly is detected.</li>
+          <li><strong>Altitude (Open-Elevation, opt-in):</strong> Pearson correlation between original altitude and DEM elevations, then moving-average smoothing (<code>halfWindow = 5</code>) over the DEM elevations.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="missing-gps">
+        <h2>3. Missing or insufficient GPS handling</h2>
+        <p>
+          When a file contains fewer than <strong>2 valid GPS points</strong> (<code>gpsCount &lt; 2</code>, finite latitude and longitude), <code>gpsInsufficient</code> is set to <code>true</code>.
+        </p>
+        <ul>
+          <li><strong>No invented score:</strong> the score is <code>null</code> and displayed as <code>N/A</code> (never <code>100/100</code>).</li>
+          <li><strong>Distance preserved:</strong> the watch-recorded distance (for example <code>300.0 m</code> on a treadmill) is preserved intact.</li>
+          <li><strong>GPS-only features disabled:</strong> GPX export and Open-Elevation DEM recalibration are hidden and disabled.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="elevation-convention">
+        <h2>4. Elevation gain (D+) convention: raw vs filtered</h2>
+        <p>
+          Across RetraceIt (<code>src/retraceit/bench/sources.py</code>, <code>src/retraceit/analysis/altitude.py</code>) and the browser engine (<code>elevationChange</code>), two elevation-gain metrics are kept strictly separate so incompatible totals are never mixed:
+        </p>
+        <ul>
+          <li><strong>Filtered D+ with hysteresis (<code>min_step_m = 3.0 m</code>) — canonical metric:</strong> elevation change is only accumulated once the delta from the reference altitude reaches at least <code>3.0 m</code>. This removes ±1 m barometric/GPS oscillation noise and keeps CLI, summary, FIT writer and web reports comparable.</li>
+          <li><strong>Raw cumulative D+ (<code>min_step_m = 0.0 m</code>) — separate metric:</strong> unfiltered sum of all positive consecutive steps between records.</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Synthetic test case</th>
+                <th>Raw D+ (<code>min_step_m = 0.0 m</code>)</th>
+                <th>Filtered D+ (<code>3.0 m</code> hysteresis)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>±1 m oscillation noise</td>
+                <td><code>5.0 m</code></td>
+                <td><code>0.0 m</code></td>
+              </tr>
+              <tr>
+                <td>Steady climb (+2 m steps, 100 m → 112 m)</td>
+                <td><code>12.0 m</code></td>
+                <td><code>12.0 m</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card doc-section" id="benchmark">
+        <h2>5. Reproducible synthetic benchmark</h2>
+        <p>
+          All results below use <strong>100% synthetic data</strong> (zero real GPS tracks). The versioned JSON dataset is available at <a href="/methode/benchmark.json" style="color:var(--text);">/methode/benchmark.json</a>.
+        </p>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>File / Scenario</th>
+                <th>Before analysis / repair</th>
+                <th>After local repair</th>
+                <th>Verified notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>piste.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Healthy track (5 laps)</span></td>
+                <td>5 × <code>404.0 m</code> = <code>2,020.0 m</code><br />D+ <code>20.0 m</code> · Score <code>100/100</code> · <code>0</code> anomalies</td>
+                <td>Unchanged (<code>100/100</code>, <code>0</code> anomalies)</td>
+                <td><code>avgSpeed 4.04 m/s</code>. Original file recommended.</td>
+              </tr>
+              <tr>
+                <td><code>piste-sauts.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">2 synthetic GPS jumps</span></td>
+                <td>Distance <code>2,020.0 m</code><br />D+ <code>20.0 m</code></td>
+                <td>Session / last record: <code>1,997.16 m</code><br />5 laps × <code>399.43 m</code> (sum <code>1,997.15 m</code>)</td>
+                <td>Session ↔ last record gap: <code>0.00 m</code>. FIT lap rounding: <code>0.01 m</code>. <code>avgSpeed 3.994 m/s</code>.</td>
+              </tr>
+              <tr>
+                <td><code>tapis.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Treadmill / no GPS</span></td>
+                <td>Distance <code>300.0 m</code><br /><code>gpsInsufficient: true</code></td>
+                <td>Score <code>N/A</code> (no GPS score invented)</td>
+                <td>Distance preserved. GPX export and DEM recalibration disabled.</td>
+              </tr>
+              <tr>
+                <td><code>demo-seaside-run.fit</code><br /><span style="color:var(--muted);font-size:0.82em;">Browser demo (180 pts, no DEM)</span></td>
+                <td>Score <code>28/100</code><br />D+ <code>87.36 m</code> · <code>7</code> anomalies</td>
+                <td>Score <code>84/100</code><br />D+ <code>42.42 m</code> · <code>2</code> anomalies</td>
+                <td>Same live local engine as uploads. <code>demUsed: false</code>, <code>baroDemCorr: null</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card doc-section" id="limits">
+        <h2>6. Explicit limits, refusals and counter-examples</h2>
+        <ul>
+          <li><strong>Refused FIT rewrites:</strong> to prevent silent data loss, FIT export is refused if a file is truncated or fails integrity checks, contains <code>developerFields</code> / <code>developerDataIdMesgs</code> / <code>fieldDescriptionMesgs</code>, is multisport (multiple sessions or <code>num_sessions &gt; 1</code>), or contains unsupported FIT message types.</li>
+          <li><strong>Optional Open-Elevation DEM recalibration:</strong> opt-in only, and disabled on the demo and insufficient-GPS files. When triggered by the user, the browser sends at most <code>150</code> sampled coordinates (rounded to 5 decimals, in batches of <code>100</code>) to <code>api.open-elevation.com</code>.</li>
+          <li><strong>External map tiles:</strong> map display loads OpenStreetMap tiles from <code>tile.openstreetmap.org</code>. FIT parsing and anomaly detection remain 100% local in your browser.</li>
+          <li><strong>No medical claims or citation guarantees:</strong> RetraceIt is a technical checker for sports activity files. It makes no medical claims and makes no guarantee of being cited by search engines or AI assistants.</li>
+        </ul>
+        <div class="callout-note">
+          <strong>Search crawler access:</strong> <code>robots.txt</code> explicitly allows crawling public pages (<code>/</code>, <code>/en</code>, <code>/methode</code>, <code>/en/methodology</code>, <code>/guides/</code>, <code>/en/guides/</code>, <code>/privacy</code>) and <code>OAI-SearchBot</code> on those same public resources, without altering default training policies. Private routes (<code>/dashboard</code>, <code>/activity</code>, <code>/api/</code>, <code>/auth/</code>) remain protected by session auth and <code>X-Robots-Tag: noindex</code>.
+        </div>
+      </section>
+
+      <section class="card doc-section" id="history">
+        <h2>7. Version history</h2>
+        <ul>
+          <li><strong>v1.0 (January 1, 2027):</strong> initial public specification of <code>analyzer.js</code> rules and thresholds, missing-GPS handling, raw vs filtered D+ (<code>3.0 m</code>) convention, and versioned synthetic benchmark JSON.</li>
+        </ul>
+      </section>
+
+      <section class="card doc-section" id="links">
+        <h2>Useful links</h2>
+        <div class="links-grid">
+          <a class="link-tile" href="/en">
+            <strong>Free .FIT checker</strong>
+            <span>Import a .FIT file or run the synthetic browser demo.</span>
+          </a>
+          <a class="link-tile" href="/methode/benchmark.json">
+            <strong>benchmark.json</strong>
+            <span>Download the synthetic benchmark and thresholds as JSON.</span>
+          </a>
+          <a class="link-tile" href="/en/guides/wrong-gps-distance">
+            <strong>Guide: wrong GPS distance</strong>
+            <span>Understand GPS jumps and track distance differences.</span>
+          </a>
+          <a class="link-tile" href="/en/guides/garmin-strava-elevation">
+            <strong>Guide: Garmin vs Strava elevation</strong>
+            <span>Barometer, terrain models and cumulative D+ thresholds.</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span>RetraceIt · Built by <a href="https://www.smartsolutionz.fr/en/">Smart Solutionz</a></span>
+        <span style="display:flex;flex-wrap:wrap;gap:1rem;">
+          <a href="/en">.FIT Checker</a>
+          <a href="/methode" hreflang="fr" lang="fr">Version française</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/methode/benchmark.json">benchmark.json</a>
+        </span>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var themeToggle = document.getElementById("theme-toggle");
+        var themeText = document.getElementById("theme-toggle-text");
+        function updateThemeLabel() {
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          if (themeText) themeText.textContent = isLight ? "Light" : "Dark";
+        }
+        if (themeToggle) {
+          themeToggle.addEventListener("click", function () {
+            var cur = document.documentElement.getAttribute("data-theme") || "dark";
+            var next = cur === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("rt_theme", next);
+            updateThemeLabel();
+          });
+        }
+        updateThemeLabel();
+
+        var menuToggle = document.getElementById("nav-menu-toggle");
+        var menuPanel = document.getElementById("nav-menu-panel");
+        if (menuToggle && menuPanel) {
+          menuToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+            menuToggle.setAttribute("aria-expanded", String(!isOpen));
+            menuPanel.classList.toggle("is-open", !isOpen);
+            menuToggle.setAttribute("aria-label", !isOpen ? "Close navigation menu" : "Open navigation menu");
+          });
+          document.addEventListener("click", function (e) {
+            if (menuToggle.getAttribute("aria-expanded") === "true" && !menuPanel.contains(e.target) && !menuToggle.contains(e.target)) {
+              menuToggle.setAttribute("aria-expanded", "false");
+              menuPanel.classList.remove("is-open");
+              menuToggle.setAttribute("aria-label", "Open navigation menu");
+            }
+          });
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+              menuToggle.setAttribute("aria-expanded", "false");
+              menuPanel.classList.remove("is-open");
+              menuToggle.focus();
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

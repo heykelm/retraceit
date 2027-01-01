@@ -1,0 +1,462 @@
+{% extends "base.html" %}
+{% block title %}RetraceIt — Activité #{{ activity_id }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="/static/leaflet/leaflet.css" />
+<script src="/static/leaflet/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="detail-top">
+  <a class="back-link" href="/">← Retour aux activités</a>
+  <div class="top-actions">
+    {% if not dem_used %}
+      <a class="btn-secondary" href="/activities/{{ activity_id }}?dem=copernicus">Recaler avec MNT Copernicus</a>
+      <a class="btn-secondary" href="/activities/{{ activity_id }}?dem=open-elevation">Open-Elevation (envoi GPS)</a>
+    {% else %}
+      <a class="btn-secondary" href="/activities/{{ activity_id }}?dem=none">Voir sans MNT</a>
+    {% endif %}
+    <a class="btn-primary" href="/activities/{{ activity_id }}/download{% if dem_used %}?dem={{ dem_source }}{% endif %}">Télécharger le FIT corrigé</a>
+  </div>
+</div>
+
+<section class="card">
+  <p class="legend">
+    <span class="dot dot-before"></span> Originale (pointillée)
+    <span class="dot dot-after"></span> Corrigée (continue)
+  </p>
+  <div id="map" class="map-box"></div>
+  <p class="activity-meta">Les tuiles de la carte sont chargées en ligne depuis OpenStreetMap.</p>
+</section>
+
+<section class="card">
+  <div class="detail-header">
+    <div>
+      <h2>{{ activity_name or (details.sport|capitalize ~ " — #" ~ activity_id) }}</h2>
+      <p class="activity-meta">{{ details.sport|capitalize }} · #{{ activity_id }} · {{ report.record_count }} points · {{ details.moving_time }} · Allure moy. {{ details.avg_pace }}</p>
+    </div>
+    <div class="score-compare">
+      <span class="badge {% if diff.score_before >= 85 %}badge-good{% elif diff.score_before >= 60 %}badge-warn{% else %}badge-bad{% endif %}">
+        Avant {{ diff.score_before }}/100
+      </span>
+      <span class="arrow">→</span>
+      <span class="badge badge-lg {% if diff.score_after >= 85 %}badge-good{% elif diff.score_after >= 60 %}badge-warn{% else %}badge-bad{% endif %}">
+        Après {{ diff.score_after }}/100
+      </span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Overview & Diff</button>
+    <button class="tab-btn" data-tab="stats">Stats</button>
+    <button class="tab-btn" data-tab="laps">Laps ({{ details.laps|length }})</button>
+    <button class="tab-btn" data-tab="charts">Charts</button>
+    <button class="tab-btn" data-tab="gear">Gear ({{ details.gear|length }})</button>
+    <button class="tab-btn" data-tab="anomalies">Anomalies ({{ report.anomalies|length }})</button>
+  </div>
+</section>
+
+<!-- TAB 1: OVERVIEW & DIFF -->
+<div class="tab-panel active" id="tab-overview">
+  {% if not dem_used and diff.pts_below_0_before > 0 %}
+    <div class="callout-info">
+      <span><strong>Dérive barométrique détectée ({{ diff.pts_below_0_before }} points sous 0 m).</strong> Sans MNT, seul un lissage local est appliqué — le recalage Copernicus compare l'altitude au relief réel.</span>
+      <a class="btn-primary" href="/activities/{{ activity_id }}?dem=copernicus">Recaler avec MNT →</a>
+    </div>
+  {% endif %}
+
+  <section class="card verdict-card">
+    <h3>Verdict RetraceIt vs Garmin</h3>
+    <p class="verdict-text">{{ diff.verdict }}</p>
+
+    {% set max_dp = [diff.d_plus_before, diff.d_plus_after, diff.garmin_ascent_m or 0, 1]|max %}
+    {% set max_neg = [diff.pts_below_0_before, diff.pts_below_0_after, 1]|max %}
+    {% set max_an = [diff.anomalies_before, diff.anomalies_after, 1]|max %}
+    <div class="compare-bars">
+      <div class="compare-group">
+        <div class="compare-title">Dénivelé positif (D+) · seuil 3 m</div>
+        <div class="mini-bar-row">
+          <span>Garmin brut</span>
+          <div class="bar-track"><div class="bar-fill bar-orange" style="width: {{ (diff.d_plus_before / max_dp * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ "%.0f"|format(diff.d_plus_before) }} m</span>
+        </div>
+        {% if diff.garmin_ascent_m is not none %}
+        <div class="mini-bar-row">
+          <span>Garmin lissé</span>
+          <div class="bar-track"><div class="bar-fill bar-warn" style="width: {{ (diff.garmin_ascent_m / max_dp * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ "%.0f"|format(diff.garmin_ascent_m) }} m</span>
+        </div>
+        {% endif %}
+        <div class="mini-bar-row">
+          <span>RetraceIt</span>
+          <div class="bar-track"><div class="bar-fill bar-blue" style="width: {{ (diff.d_plus_after / max_dp * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value" style="color: var(--good-fg);">{{ "%.0f"|format(diff.d_plus_after) }} m</span>
+        </div>
+      </div>
+
+      <div class="compare-group">
+        <div class="compare-title">Points aberrants (&lt; 0 m)</div>
+        <div class="mini-bar-row">
+          <span>Avant</span>
+          <div class="bar-track"><div class="bar-fill bar-bad" style="width: {{ (diff.pts_below_0_before / max_neg * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ diff.pts_below_0_before }}</span>
+        </div>
+        <div class="mini-bar-row">
+          <span>Après</span>
+          <div class="bar-track"><div class="bar-fill bar-good" style="width: {{ (diff.pts_below_0_after / max_neg * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ diff.pts_below_0_after }}</span>
+        </div>
+      </div>
+
+      <div class="compare-group">
+        <div class="compare-title">Anomalies détectées</div>
+        <div class="mini-bar-row">
+          <span>Avant</span>
+          <div class="bar-track"><div class="bar-fill bar-bad" style="width: {{ (diff.anomalies_before / max_an * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ diff.anomalies_before }}</span>
+        </div>
+        <div class="mini-bar-row">
+          <span>Après</span>
+          <div class="bar-track"><div class="bar-fill bar-good" style="width: {{ (diff.anomalies_after / max_an * 100)|round(1) }}%;"></div></div>
+          <span class="bar-value">{{ diff.anomalies_after }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap"><table class="anomaly-table">
+      <thead>
+        <tr>
+          <th>Métrique</th>
+          <th>Garmin (brut baro)</th>
+          <th>RetraceIt (corrigé)</th>
+          <th>Écart</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Distance</td>
+          <td>{{ "%.2f"|format(report.distance_before_m / 1000) }} km</td>
+          <td>{{ "%.2f"|format(report.distance_after_m / 1000) }} km</td>
+          <td>{{ "%+.2f"|format((report.distance_after_m - report.distance_before_m) / 1000) }} km</td>
+        </tr>
+        <tr>
+          <td>Altitude min</td>
+          <td>{{ "%.1f"|format(diff.alt_min_before) }} m</td>
+          <td>{{ "%.1f"|format(diff.alt_min_after) }} m</td>
+          <td>{{ "%+.1f"|format(diff.alt_min_after - diff.alt_min_before) }} m</td>
+        </tr>
+        <tr>
+          <td>Altitude max</td>
+          <td>{{ "%.1f"|format(diff.alt_max_before) }} m</td>
+          <td>{{ "%.1f"|format(diff.alt_max_after) }} m</td>
+          <td>{{ "%+.1f"|format(diff.alt_max_after - diff.alt_max_before) }} m</td>
+        </tr>
+        <tr>
+          <td>D+ cumulé {% if diff.garmin_ascent_m is not none %}(Garmin lissé : {{ "%.0f"|format(diff.garmin_ascent_m) }} m){% endif %}</td>
+          <td>{{ "%.0f"|format(diff.d_plus_before) }} m</td>
+          <td><strong>{{ "%.0f"|format(diff.d_plus_after) }} m</strong></td>
+          <td><strong>{{ "%+.0f"|format(diff.delta_d_plus) }} m</strong></td>
+        </tr>
+        <tr>
+          <td>D- cumulé</td>
+          <td>{{ "%.0f"|format(diff.d_minus_before) }} m</td>
+          <td>{{ "%.0f"|format(diff.d_minus_after) }} m</td>
+          <td>{{ "%+.0f"|format(diff.d_minus_after - diff.d_minus_before) }} m</td>
+        </tr>
+        <tr>
+          <td>Points sous 0 m</td>
+          <td>{{ diff.pts_below_0_before }}</td>
+          <td>{{ diff.pts_below_0_after }}</td>
+          <td>{{ diff.pts_below_0_after - diff.pts_below_0_before }}</td>
+        </tr>
+        {% if diff.baro_dem_corr is not none %}
+        <tr>
+          <td>Corrélation baro ↔ MNT</td>
+          <td colspan="3"><strong>{{ "%.3f"|format(diff.baro_dem_corr) }}</strong> ({% if diff.baro_dem_corr < 0.85 %}dérive barométrique confirmée{% else %}baromètre cohérent{% endif %})</td>
+        </tr>
+        {% endif %}
+        <tr>
+          <td>Anomalies</td>
+          <td>{{ diff.anomalies_before }}</td>
+          <td>{{ diff.anomalies_after }}</td>
+          <td>{{ diff.anomalies_after - diff.anomalies_before }}</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+
+<!-- TAB 2: STATS -->
+<div class="tab-panel" id="tab-stats">
+  <section class="card">
+    <h3>Temps & Allure</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Temps total</div><div class="kpi-value">{{ details.elapsed_time }}</div></div>
+      <div class="kpi"><div class="kpi-label">Temps en mouvement</div><div class="kpi-value">{{ details.moving_time }}</div></div>
+      <div class="kpi"><div class="kpi-label">Allure moyenne</div><div class="kpi-value">{{ details.avg_pace }}</div></div>
+      <div class="kpi"><div class="kpi-label">Meilleure allure</div><div class="kpi-value">{{ details.best_pace }}</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Cardio, Énergie & Charge</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">FC moyenne</div><div class="kpi-value">{{ details.avg_hr ~ " bpm" if details.avg_hr else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">FC max</div><div class="kpi-value">{{ details.max_hr ~ " bpm" if details.max_hr else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Calories</div><div class="kpi-value">{{ details.calories ~ " kcal" if details.calories else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Training Effect (Aér. / Anaér.)</div><div class="kpi-value">{{ "%.1f"|format(details.training_effect_aerobic) if details.training_effect_aerobic is not none else "—" }} / {{ "%.1f"|format(details.training_effect_anaerobic) if details.training_effect_anaerobic is not none else "—" }}</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Cadence, Puissance & Dynamiques de course</h3>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Cadence moy. / max</div><div class="kpi-value">{{ details.avg_cadence_spm or "—" }} / {{ details.max_cadence_spm or "—" }} spm</div></div>
+      <div class="kpi"><div class="kpi-label">Puissance moy. / max</div><div class="kpi-value">{{ details.avg_power_w or "—" }} / {{ details.max_power_w or "—" }} W</div></div>
+      <div class="kpi"><div class="kpi-label">Longueur de foulée</div><div class="kpi-value">{{ details.avg_stride_m ~ " m" if details.avg_stride_m else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Temps de contact au sol</div><div class="kpi-value">{{ details.avg_gct_ms ~ " ms" if details.avg_gct_ms else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Oscillation verticale</div><div class="kpi-value">{{ details.avg_vertical_osc_mm ~ " mm" if details.avg_vertical_osc_mm else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Rapport vertical</div><div class="kpi-value">{{ details.avg_vertical_ratio_pct ~ " %" if details.avg_vertical_ratio_pct else "—" }}</div></div>
+      <div class="kpi"><div class="kpi-label">Température moyenne</div><div class="kpi-value">{{ details.avg_temp_c ~ " °C" if details.avg_temp_c is not none else "—" }}</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- TAB 3: LAPS -->
+<div class="tab-panel" id="tab-laps">
+  <section class="card">
+    <h3>Tours (Laps)</h3>
+    {% if details.laps %}
+      <div class="table-wrap"><table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Distance</th>
+            <th>Temps</th>
+            <th>Allure moy.</th>
+            <th>FC moy./max</th>
+            <th>Cadence</th>
+            <th>Puissance</th>
+            <th>D+ / D-</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lap in details.laps %}
+            <tr>
+              <td>{{ lap.index }}</td>
+              <td>{{ "%.2f"|format(lap.distance_km) }} km</td>
+              <td>{{ lap.duration }}</td>
+              <td>{{ lap.avg_pace }}</td>
+              <td>{{ lap.avg_hr or "—" }} / {{ lap.max_hr or "—" }}</td>
+              <td>{{ lap.avg_cadence ~ " spm" if lap.avg_cadence else "—" }}</td>
+              <td>{{ lap.avg_power ~ " W" if lap.avg_power else "—" }}</td>
+              <td>{{ lap.ascent_m if lap.ascent_m is not none else "—" }} / {{ lap.descent_m if lap.descent_m is not none else "—" }} m</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <p>Aucun lap enregistré dans ce fichier FIT.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- TAB 4: CHARTS -->
+<div class="tab-panel" id="tab-charts">
+  <section class="card">
+    <h3>Altitude — avant (orange) vs après (bleu)</h3>
+    <canvas id="elevation-chart" width="840" height="220" class="chart-canvas"></canvas>
+  </section>
+  <section class="card">
+    <h3>Fréquence cardiaque (bpm)</h3>
+    <canvas id="hr-chart" width="840" height="190" class="chart-canvas"></canvas>
+  </section>
+  <section class="card">
+    <h3>Allure (min/km — plus bas = plus rapide)</h3>
+    <canvas id="pace-chart" width="840" height="190" class="chart-canvas"></canvas>
+  </section>
+  <section class="card">
+    <h3>Puissance (W)</h3>
+    <canvas id="power-chart" width="840" height="190" class="chart-canvas"></canvas>
+  </section>
+  <section class="card">
+    <h3>Cadence (rpm capteur)</h3>
+    <canvas id="cadence-chart" width="840" height="190" class="chart-canvas"></canvas>
+  </section>
+</div>
+
+<!-- TAB 5: GEAR -->
+<div class="tab-panel" id="tab-gear">
+  <section class="card">
+    <h3>Appareils & Capteurs (FIT device_info)</h3>
+    {% if details.gear %}
+      <div class="table-wrap"><table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>Rôle</th>
+            <th>Fabricant</th>
+            <th>Modèle / Produit</th>
+            <th>Firmware</th>
+            <th>N° série</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in details.gear %}
+            <tr>
+              <td><code>{{ g.role }}</code></td>
+              <td>{{ g.manufacturer }}</td>
+              <td>{{ g.product }}</td>
+              <td>{{ g.software_version or "—" }}</td>
+              <td>{{ g.serial or "—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <p>Aucune info d'équipement détectée dans le fichier FIT.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- TAB 6: ANOMALIES -->
+<div class="tab-panel" id="tab-anomalies">
+  <section class="card">
+    <h3>Anomalies détectées avant correction ({{ report.anomalies|length }})</h3>
+    {% if report.anomalies %}
+      <div class="table-wrap"><table class="anomaly-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Segment</th>
+            <th>Sévérité</th>
+            <th>Détail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for anomaly in report.anomalies %}
+            <tr>
+              <td><code>{{ anomaly.kind }}</code></td>
+              <td>#{{ anomaly.start_index }}–{{ anomaly.end_index }}</td>
+              <td>{{ "%.0f"|format(anomaly.severity * 100) }} %</td>
+              <td>{{ anomaly.message }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <p>Aucune anomalie détectée sur cette trace.</p>
+    {% endif %}
+  </section>
+</div>
+
+<script>
+  const coordsBefore = {{ coords_before | tojson }};
+  const coordsAfter = {{ coords_after | tojson }};
+  const anomalyMarkers = {{ anomaly_markers | tojson }};
+  const profileBefore = {{ profile_before | tojson }};
+  const profileAfter = {{ profile_after | tojson }};
+  const hrSeries = {{ hr_series | tojson }};
+  const paceSeries = {{ pace_series | tojson }};
+  const powerSeries = {{ power_series | tojson }};
+  const cadenceSeries = {{ cadence_series | tojson }};
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      if (btn.dataset.tab === "overview" && window._retraceitMap) {
+        setTimeout(() => window._retraceitMap.invalidateSize(), 50);
+      }
+    });
+  });
+
+  // Leaflet map
+  const mapEl = document.getElementById("map");
+  if (typeof L !== "undefined" && coordsBefore.length > 0) {
+    const map = L.map(mapEl);
+    window._retraceitMap = map;
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18,
+    }).addTo(map);
+    const beforeLine = L.polyline(coordsBefore, {
+      color: "#f97316", weight: 3, dashArray: "6, 6", opacity: 0.9,
+    }).addTo(map);
+    if (coordsAfter.length > 0) {
+      L.polyline(coordsAfter, { color: "#2563eb", weight: 3, opacity: 0.95 }).addTo(map);
+    }
+    anomalyMarkers.slice(0, 50).forEach((m) => {
+      L.circleMarker([m.lat, m.lon], {
+        radius: 5, color: "#dc2626", fillOpacity: 0.75,
+      }).bindPopup(`<strong>${m.kind}</strong><br>${m.message}`).addTo(map);
+    });
+    map.fitBounds(beforeLine.getBounds(), { padding: [20, 20] });
+  } else {
+    mapEl.innerHTML = "<p class='activity-meta'>Carte indisponible hors ligne ou sans points GPS.</p>";
+  }
+
+  // Reusable offline Canvas chart helper
+  function renderChart(canvasId, seriesList, unit, invertY = false) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const allPts = seriesList.flatMap((s) => s.pts);
+    if (allPts.length < 2) {
+      ctx.fillStyle = "rgba(128,128,128,0.8)";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("Pas assez de données pour ce graphique.", 20, 40);
+      return;
+    }
+    const padL = 54, padR = 16, padT = 16, padB = 28;
+    const w = canvas.width - padL - padR;
+    const h = canvas.height - padT - padB;
+    const maxD = Math.max(...allPts.map((p) => p[0]), 0.1);
+    const minV = Math.min(...allPts.map((p) => p[1]));
+    const maxV = Math.max(...allPts.map((p) => p[1]), minV + 1);
+    const x = (d) => padL + (d / maxD) * w;
+    const y = (v) => invertY
+      ? padT + ((v - minV) / (maxV - minV)) * h
+      : padT + h - ((v - minV) / (maxV - minV)) * h;
+
+    ctx.strokeStyle = "rgba(128,128,128,0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + h);
+    ctx.lineTo(padL + w, padT + h);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(128,128,128,0.9)";
+    ctx.font = "12px system-ui, sans-serif";
+    const topLabel = invertY ? minV : maxV;
+    const botLabel = invertY ? maxV : minV;
+    ctx.fillText(`${topLabel.toFixed(unit === "min/km" ? 1 : 0)} ${unit}`, 4, padT + 10);
+    ctx.fillText(`${botLabel.toFixed(unit === "min/km" ? 1 : 0)} ${unit}`, 4, padT + h);
+    ctx.fillText("0 km", padL, canvas.height - 8);
+    ctx.fillText(`${maxD.toFixed(1)} km`, padL + w - 48, canvas.height - 8);
+
+    seriesList.forEach(({ pts, color, dashed }) => {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(x(p[0]), y(p[1])) : ctx.lineTo(x(p[0]), y(p[1]))));
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  renderChart("elevation-chart", [
+    { pts: profileBefore, color: "#f97316", dashed: true },
+    { pts: profileAfter, color: "#2563eb", dashed: false },
+  ], "m");
+  renderChart("hr-chart", [{ pts: hrSeries, color: "#ef4444", dashed: false }], "bpm");
+  renderChart("pace-chart", [{ pts: paceSeries, color: "#0ea5e9", dashed: false }], "min/km", true);
+  renderChart("power-chart", [{ pts: powerSeries, color: "#8b5cf6", dashed: false }], "W");
+  renderChart("cadence-chart", [{ pts: cadenceSeries, color: "#10b981", dashed: false }], "rpm");
+</script>
+{% endblock %}

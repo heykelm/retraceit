@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#070709" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Distance GPS incorrecte : pourquoi ma montre fait un détour ? | RetraceIt</title>
+    <meta name="description" content="Comprendre les sauts GPS, la dérive en virage et l’écart entre distance enregistrée et distance recalculée. Benchmark synthétique sur piste de 5 tours." />
+    <link rel="canonical" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <link rel="alternate" hreflang="fr" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <link rel="alternate" hreflang="en" href="https://retraceit.smartsolutionz.fr/en/guides/wrong-gps-distance" />
+    <link rel="alternate" hreflang="x-default" href="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="RetraceIt" />
+    <meta property="og:title" content="Distance GPS incorrecte : pourquoi ma montre fait un détour ? | RetraceIt" />
+    <meta property="og:description" content="Comprendre les sauts GPS, la dérive en virage et l’écart entre distance enregistrée et distance recalculée. Benchmark synthétique sur piste de 5 tours." />
+    <meta property="og:url" content="https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Distance GPS incorrecte : pourquoi ma montre fait un détour ? | RetraceIt" />
+    <meta name="twitter:description" content="Sauts GPS, virages et distance recalculée : l’exemple reproductible des 5 tours de piste (2 020 m vs 1 997,16 m)." />
+    <meta name="twitter:image" content="https://retraceit.smartsolutionz.fr/og-preview.svg" />
+    <meta name="twitter:image:alt" content="Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et la trace corrigée en bleu continu." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Distance GPS incorrecte : pourquoi ma montre fait un détour ?",
+        "description": "Comprendre les sauts GPS, la dérive en virage et l’écart entre distance enregistrée et distance recalculée. Benchmark synthétique sur piste de 5 tours.",
+        "inLanguage": "fr",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "author": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Smart Solutionz",
+          "url": "https://www.smartsolutionz.fr/"
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://retraceit.smartsolutionz.fr/guides/distance-gps-incorrecte"
+        },
+        "image": "https://retraceit.smartsolutionz.fr/og-preview.svg"
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <script>
+      (function () {
+        const t = localStorage.getItem("rt_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <style>
+      .guide-container { max-width: 820px; }
+      .breadcrumb { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+      .breadcrumb a { color: var(--muted); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--text); text-decoration: underline; }
+      .article-meta { font-size: 0.84rem; color: var(--muted); margin: 0 0 1.25rem; }
+      .guide-article h2 { margin: 1.6rem 0 0.6rem; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border); font-size: 1.15rem; font-weight: 650; }
+      .guide-article p, .guide-article li { color: var(--text-soft); font-size: 0.95rem; line-height: 1.65; }
+      .guide-article ul, .guide-article ol { padding-left: 1.3rem; }
+      .guide-article li { margin-bottom: 0.35rem; }
+      .guide-article a { color: #38bdf8; text-decoration: none; }
+      .guide-article a:hover { text-decoration: underline; }
+      .callout { border: 1px solid var(--good-bd); background: var(--good-bg); border-radius: 12px; padding: 0.95rem 1.15rem; margin: 1.1rem 0; font-size: 0.92rem; color: var(--text); }
+      .guide-article .cta-row a.btn-primary { color: var(--primary-fg); text-decoration: none; }
+      .guide-article .cta-row a.btn-secondary { color: var(--text); text-decoration: none; }
+      .sources-box { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--muted); }
+      .sources-box li { font-size: 0.88rem; }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          <span>RetraceIt</span>
+        </a>
+
+        <button
+          type="button"
+          class="nav-menu-toggle"
+          id="nav-menu-toggle"
+          aria-expanded="false"
+          aria-controls="nav-menu-panel"
+          aria-haspopup="true"
+          aria-label="Ouvrir le menu de navigation"
+        >
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+          <span class="nav-menu-label">Menu</span>
+        </button>
+
+        <nav class="topbar-right" id="nav-menu-panel" aria-label="Navigation principale">
+          <div class="nav-links-group">
+            <a class="nav-link" href="/">Analyseur .FIT</a>
+            <a class="nav-link" href="/privacy">Confidentialité</a>
+          </div>
+          <div class="nav-controls-group">
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Langue</span>
+              <div class="control-group" role="group" aria-label="Langue">
+                <a class="ctrl-btn active" href="/guides/distance-gps-incorrecte" hreflang="fr" lang="fr" aria-current="page" style="text-decoration:none;display:inline-flex;align-items:center;">FR</a>
+                <a class="ctrl-btn" href="/en/guides/wrong-gps-distance" hreflang="en" lang="en" style="text-decoration:none;display:inline-flex;align-items:center;">EN</a>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-label">Thème</span>
+              <div class="control-group" role="group" aria-label="Thème">
+                <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-label="Changer de thème">
+                  <span aria-hidden="true">☀︎ / ☾</span>
+                  <span class="theme-btn-text" id="theme-toggle-text">Sombre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="container guide-container" tabindex="-1">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <a href="/">RetraceIt</a>
+        <span aria-hidden="true">›</span>
+        <span>Guides</span>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Distance GPS incorrecte</span>
+      </nav>
+
+      <article class="card guide-article">
+        <span class="hero-badge"><span class="hero-dot"></span>Guide pratique · Distance &amp; GPS</span>
+        <h1 style="font-size:clamp(1.65rem,3.4vw,2.2rem);margin-bottom:.4rem;">Distance GPS incorrecte : pourquoi ma montre fait un détour&nbsp;?</h1>
+        <p class="article-meta">
+          Par <strong>Smart Solutionz</strong> · Vérifié le <time datetime="2027-01-01">1er janvier 2027</time> · Jeu de test synthétique reproductible
+        </p>
+
+        <p>
+          Deux plateformes — ou votre montre et votre souvenir du parcours — peuvent afficher des distances sensiblement différentes. La plupart du temps, cet écart vient d’un <strong>saut GPS</strong>, d’une <strong>dérive dans les virages</strong> ou de la différence entre la distance cumulée par la montre et une distance recalculée à partir des coordonnées enregistrées.
+        </p>
+
+        <h2>1. Les deux causes les plus fréquentes</h2>
+        <ul>
+          <li><strong>Sauts GPS (multipath / perte brève) :</strong> en ville entre des immeubles, sous couvert forestier ou en sortie de tunnel, une ou plusieurs positions sont décalées de plusieurs dizaines de mètres. Chaque aller-retour parasite ajoute de la distance qui n’a jamais été courue.</li>
+          <li><strong>Virages coupés et dérive :</strong> un enregistrement à intervalles espacés (par exemple en mode économique) lisse les courbes et raccourcit la trace. À l’inverse, un signal instable à l’arrêt ou à faible allure « zigzague » et rallonge artificiellement le total.</li>
+        </ul>
+
+        <h2>2. Distance enregistrée par la montre vs estimation GPS recalculée</h2>
+        <p>
+          Un fichier <code>.FIT</code> contient à la fois un champ <code>distance</code> (calculé en temps réel par le micrologiciel de la montre, parfois lissé avec l’accéléromètre) et la suite de coordonnées GPS (<code>position_lat</code>, <code>position_long</code>). Lorsque RetraceIt recalcule une trace sur carte, il s’agit d’une <strong>estimation géodésique</strong> entre les points GPS successifs — ce qui explique de faibles écarts même sur une trace parfaitement saine.
+        </p>
+
+        <h2>3. Exemple reproductible : 5 tours de piste synthétique</h2>
+        <p>
+          Pour illustrer l’impact concret de deux points GPS décalés, RetraceIt s’appuie sur un jeu de test synthétique composé de <strong>5 tours de piste ovale</strong> (501 points horodatés) :
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Enregistrement synthétique</th>
+                <th>Distance mesurée / recalculée</th>
+                <th>Détail par tour</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Piste saine (référence)</td>
+                <td><strong>2 020 m</strong></td>
+                <td>5 tours propres sans saut GPS</td>
+              </tr>
+              <tr>
+                <td>Piste après correction de 2 sauts GPS</td>
+                <td><strong>1 997,16 m</strong></td>
+                <td>5 tours × <strong>399,43 m</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          L’écart entre les deux chiffres ne signifie pas qu’une montre est « cassée » : il montre comment deux positions aberrantes modifient la trace et comment la reconstruction par interpolation replace les points dans la continuité géométrique de l’ovale.
+        </p>
+
+        <div class="callout">
+          <strong>Une séance sans GPS reste normale :</strong> une sortie sur tapis roulant ne contient pas de positions GPS. Dans ce cas, RetraceIt préserve la distance mesurée par la montre et ne note pas la qualité GPS.
+        </div>
+
+        <div class="cta-row" style="margin:1.1rem 0;">
+          <a class="btn-primary" href="/">Essayer la démo ou analyser mon fichier →</a>
+          <a class="btn-secondary" href="/methode">Lire la méthode de calcul</a>
+        </div>
+
+        <h2>Limites et périmètre</h2>
+        <ul>
+          <li>Le score et la distance recalculée par RetraceIt constituent une <strong>estimation issue des points présents</strong> : ils ne peuvent pas prouver la distance exacte réellement parcourue.</li>
+          <li>L’exemple chiffré (2 020 m vs 1 997,16 m) provient d’un jeu de données <strong>synthétique</strong> créé pour rendre les tests reproductibles, et non d’un classement d’appareils du commerce.</li>
+          <li>Si aucune anomalie n’est détectée sur votre trace, le plus sûr est de conserver votre fichier original.</li>
+        </ul>
+
+        <p>
+          Vous n’avez pas encore votre fichier sous la main ? Consultez notre guide <a href="/guides/trouver-fichier-fit-garmin">Où trouver le fichier FIT d’une sortie Garmin</a>. Pour comprendre les écarts d’altitude, consultez <a href="/guides/denivele-garmin-strava">Pourquoi le dénivelé change entre Garmin et Strava</a>.
+        </p>
+
+        <div class="sources-box">
+          <h3>Sources et vérifications</h3>
+          <ul>
+            <li><a href="https://support.garmin.com/en-US/?faq=zB4d7R5wD83sW37p9b2yV6" rel="noopener noreferrer">Garmin Support — Understanding GPS Accuracy on Garmin Devices</a> (facteurs environnementaux et multipath).</li>
+            <li>Jeu de benchmark interne RetraceIt (5 tours synthétiques, 501 points horodatés) documenté sur la page <a href="/methode">Méthode</a>.</li>
+            <li>Dernière vérification éditoriale : <time datetime="2027-01-01">1er janvier 2027</time> par Smart Solutionz.</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Smart Solutionz · <a href="/">Analyseur .FIT</a> · <a href="/guides/trouver-fichier-fit-garmin">Trouver son FIT</a> · <a href="/guides/denivele-garmin-strava">Dénivelé D+</a> · <a href="/methode">Méthode</a> · <a href="/privacy">Confidentialité</a>
+    </footer>
+
+    <script>
+      (function () {
+        const themeBtn = document.getElementById("theme-toggle");
+        const themeText = document.getElementById("theme-toggle-text");
+        function syncTheme() {
+          const t = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+          if (themeText) themeText.textContent = t === "light" ? "Clair" : "Sombre";
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", t === "light" ? "#fafafa" : "#070709");
+        }
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("rt_theme", next);
+            syncTheme();
+          });
+        }
+        syncTheme();
+
+        const toggle = document.getElementById("nav-menu-toggle");
+        const panel = document.getElementById("nav-menu-panel");
+        if (toggle && panel) {
+          const setOpen = (open, restore) => {
+            toggle.setAttribute("aria-expanded", String(open));
+            panel.classList.toggle("is-open", open);
+            toggle.setAttribute("aria-label", open ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation");
+            if (!open && restore) toggle.focus();
+          };
+          toggle.addEventListener("click", (e) => { e.stopPropagation(); setOpen(toggle.getAttribute("aria-expanded") !== "true"); });
+          document.addEventListener("keydown", (e) => { if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") { e.preventDefault(); setOpen(false, true); } });
+          document.addEventListener("click", (e) => { if (toggle.getAttribute("aria-expanded") === "true" && !panel.contains(e.target) && !toggle.contains(e.target)) setOpen(false); });
+          window.addEventListener("resize", () => { if (window.innerWidth > 640 && toggle.getAttribute("aria-expanded") === "true") setOpen(false); });
+        }
+      })();
+    </script>
+  </body>
+</html>

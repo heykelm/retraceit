@@ -1,0 +1,37 @@
+# DÉMONSTRATION — DONNÉES SYNTHÉTIQUES
+# Toutes les activités et valeurs ci-dessous sont générées artificiellement
+# (tests/fixtures/generate_fixture.py). Elles ne représentent aucune sortie réelle
+# et ne mesurent pas la précision de RetraceIt, de Strava ou de Garmin.
+synthetic: true
+description: "Démonstration sur données synthétiques uniquement."
+
+activities:
+  - id: demo-track
+    raw: ../tests/fixtures/synthetic_track.fit
+    sport: running
+    category: track
+    reference:
+      track_laps: 5        # 5 x 400 m = 2000 m
+      ascent_m: 20
+    annotated_jumps:
+      - ["2020-01-01T00:02:29Z", "2020-01-01T00:02:31Z"]
+      - ["2020-01-01T00:05:49Z", "2020-01-01T00:05:51Z"]
+    strava:
+      distance_m: 2008.0   # valeur fictive
+      ascent_m: 19.0       # valeur fictive
+    garmin:
+      distance_m: 2015.0   # valeur fictive
+      ascent_m: 21.0       # valeur fictive
+    showcase: true
+    notes: "données synthétiques : piste de 5 tours, deux sauts GPS injectés"
+
+  - id: demo-run
+    raw: ../tests/fixtures/synthetic_run.fit
+    sport: running
+    category: city
+    reference:
+      distance_m: 120.0    # valeur fictive
+    annotated_jumps:
+      - ["2020-01-01T00:00:09Z", "2020-01-01T00:00:11Z"]
+    showcase: true
+    notes: "données synthétiques : totaux de session volontairement faux dans ce fichier"

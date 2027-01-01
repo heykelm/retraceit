@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">RetraceIt — Analyse gratuite de fichiers FIT et de traces GPS</title>
+  <desc id="desc">Illustration synthétique d’une piste ovale avec un écart GPS en orange pointillé et une trace corrigée en bleu continu. Aucune coordonnée réelle.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070709" />
+      <stop offset="60%" stop-color="#0b1220" />
+      <stop offset="100%" stop-color="#071a16" />
+    </linearGradient>
+    <linearGradient id="rtGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="55%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="76%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="22%" cy="18%" r="40%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+  <rect width="1200" height="630" fill="url(#glowBlue)" />
+  <rect width="1200" height="630" fill="url(#glowGreen)" />
+
+  <g transform="translate(88, 96)">
+    <rect width="68" height="68" rx="17" fill="url(#rtGrad)" />
+    <path d="M14 46 C21 46, 23 26, 31 26" fill="none" stroke="#ffedd5" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="1.5 9.5" />
+    <path d="M31 26 C39 26, 41 42, 54 21" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+    <circle cx="54" cy="21" r="4.8" fill="#ffffff" />
+    <text x="86" y="45" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.8">RetraceIt</text>
+  </g>
+
+  <g transform="translate(88, 212)">
+    <rect x="0" y="0" width="388" height="36" rx="18" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.4" />
+    <circle cx="20" cy="18" r="5" fill="#34d399" />
+    <text x="36" y="23" fill="#a7f3d0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="600">Free · No account · Local browser analysis</text>
+  </g>
+
+  <text x="88" y="328" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.6">
+    <tspan x="88" dy="0">FIT &amp; GPS</tspan>
+    <tspan x="88" dy="68">Track Checker</tspan>
+  </text>
+
+  <text x="88" y="466" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="400">
+    <tspan x="88" dy="0">Spot GPS jumps on a map and compare</tspan>
+    <tspan x="88" dy="34">the suggested copy before saving.</tspan>
+  </text>
+
+  <text x="88" y="556" fill="#64748b" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="500">retraceit.smartsolutionz.fr</text>
+
+  <g transform="translate(650, 118)">
+    <rect x="0" y="0" width="462" height="394" rx="26" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="1.5" />
+
+    <text x="32" y="42" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="0.6">SYNTHETIC TRACK EXAMPLE</text>
+
+    <rect x="74" y="102" width="314" height="178" rx="89" fill="none" stroke="#1e293b" stroke-width="34" />
+    <rect x="74" y="102" width="314" height="178" rx="89" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 6" />
+
+    <path d="M 163 102 L 299 102 A 89 89 0 0 1 388 191 A 89 89 0 0 1 299 280 L 163 280 A 89 89 0 0 1 74 191 A 89 89 0 0 1 163 102 Z"
+          fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <path d="M 299 102 C 330 102, 344 58, 378 68 C 408 77, 424 128, 388 191"
+          fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10" />
+    <circle cx="378" cy="68" r="8" fill="#fb923c" stroke="#0f172a" stroke-width="3" />
+
+    <path d="M 163 280 C 122 280, 96 318, 66 298 C 42 282, 46 236, 74 191"
+          fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 10" />
+    <circle cx="66" cy="298" r="8" fill="#fb923c" stroke="#0f172a" stroke-width="3" />
+
+    <circle cx="163" cy="102" r="7" fill="#34d399" stroke="#0f172a" stroke-width="3" />
+
+    <g transform="translate(32, 340)">
+      <line x1="0" y1="6" x2="32" y2="6" stroke="#fb923c" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round" />
+      <text x="42" y="11" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500">Original GPS jump</text>
+
+      <line x1="204" y1="6" x2="236" y2="6" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" />
+      <text x="246" y="11" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500">Suggested track</text>
+    </g>
+  </g>
+</svg>
